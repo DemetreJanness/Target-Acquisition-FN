@@ -415,7 +415,8 @@ ta_match_director<public> := class(creative_device):
             if (State := PlayerStates[ReadyPlayer]):
                 set State.IsReady = true
                 UIController.ClearOverlay(ReadyPlayer)
-            if (Snapshot.Phase = match_phase.Planning and AreAllPlayersReady() = true):
+            AllReady := AreAllPlayersReady()
+            if (Snapshot.Phase = match_phase.Planning and AllReady = true):
                 AllPlayersReadyEvent.Signal(true)
 
     ListenCommandCallouts<private>()<suspends> : void =
@@ -502,14 +503,16 @@ ta_match_director<public> := class(creative_device):
 
     # --- Helpers & Cleanup ---
     ApplyPrimerNpcFallback<private>() : void =
-        if (CountHumansOnFaction(faction_id.Enforcers) < MinPlayersPerTeamBeforeNpcFill):
+        EnforcerCount := CountHumansOnFaction(faction_id.Enforcers)
+        if (EnforcerCount < MinPlayersPerTeamBeforeNpcFill):
             for (Spawner : EnforcersNpcSpawners):
                 Spawner.Enable()
         else:
             for (Spawner : EnforcersNpcSpawners):
                 Spawner.Disable()
 
-        if (CountHumansOnFaction(faction_id.Rats) < MinPlayersPerTeamBeforeNpcFill):
+        RatCount := CountHumansOnFaction(faction_id.Rats)
+        if (RatCount < MinPlayersPerTeamBeforeNpcFill):
             for (Spawner : RatsNpcSpawners):
                 Spawner.Enable()
         else:

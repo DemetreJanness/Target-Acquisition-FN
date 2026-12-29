@@ -379,7 +379,7 @@ ta_ui_controller<public> := class:
         TopAccentBar : color_block,
         Width : float,
         Height : float,
-        PanelOpacity : float,
+        PanelOpacity : type{_X:float where 0.0 <= _X, _X <= 1.0},
         ContentPadding : margin
     ) : overlay =
         return overlay:

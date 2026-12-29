@@ -15,10 +15,10 @@ Use this checklist when you are back at your Windows PC with **UEFN** and **Fort
 ## Step 2 — Bring In This Foundation Repo
 1. Clone the repo into a staging folder (or pull directly after creating the UEFN project) using:
    ```powershell
-   git clone https://github.com/DemetreJanness/Target-Acquisition-FN.git "C:\Games\Target Acquisition\Target-Acquisition-FN"
+   git clone -b foundation-scaffold https://github.com/DemetreJanness/Target-Acquisition-FN.git "C:\Games\Target Acquisition\Target-Acquisition-FN"
    ```
-   Then place `AGENTS.md` and `docs/` at the project root (`C:\Games\Target Acquisition\`) and copy the six `ta_*.verse` files from `verse/` into your UEFN project's Verse source folder (in UEFN: **Verse → Verse Explorer → right-click project → Open in Explorer**). Keep `C:\Target Acquisition` untouched.
-2. *(Optional)* Open a **local** Antigravity session pointing at `C:\Games\Target Acquisition\` — the agent will automatically discover `AGENTS.md` and stay bound to the charter.
+   *(Switch to `main` after PR #1 is merged.)* Place `AGENTS.md` and `docs/` at `C:\Games\Target Acquisition\` and copy the six `ta_*.verse` files from `verse/` into the confirmed UEFN 44.10 `.lore` project Verse source folder: `C:\Games\Target Acquisition\TargetAcquisitionFN\Content\` (keep `C:\Target Acquisition` untouched).
+2. *(Recommended to avoid manual copy-pasting)* Open a **local** Antigravity workspace/project pointed at `C:\Games\Target Acquisition\` — the local agent discovers `AGENTS.md`, can edit files and run Windows commands/git directly, and can read UEFN logs directly. UEFN 44.10 also exposes a built-in local Unreal MCP server at `http://localhost:8000/mcp` if you choose to add it under **Plugins → MCP Servers**.
 
 ## Step 3 — Compile Verse & Fix Any Version-Specific Minor Diagnostics
 1. In UEFN top menu: **Verse → Build Verse Code**.
