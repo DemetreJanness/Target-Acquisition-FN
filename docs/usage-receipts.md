@@ -5,6 +5,7 @@ Lightweight ledger required by [../AGENTS.md](../AGENTS.md) §5. Track **measure
 | Date (UTC) | Task | Accountable Track | Provider / Model & Mode | Elapsed | Verification / Tests | Measured Tokens / Credits | Outcome |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | 2026-12-29 | Foundation scaffold (`AGENTS.md`, `README.md`, 5 docs, 6 Verse files, interactive UI sample board) | Captain (Lead) | Google Antigravity Remote Agent — Orchestrator (planner + executor; exact billing model/tier ID `unknown` in VM) | `~7 min` | Official Epic doc API checks + `verify_scaffold.py` PASS (6 Verse files, 7 Markdown files & relative links, HTML SHA-256 parity, CSP allowlist, viewport rules, `node --check`); **UEFN Verse compile & Fortnite playtests NOT RUN (requires Windows PC)** | `unknown` (no token/credit telemetry exposed in VM) | Scaffold complete & committed; pending Windows PC UEFN compile + 2-client camera proof |
+| 2026-12-29 | UI sample board redesign (3 clutter-free Fortnite directions over full-bleed SVG scenes) + `ui-style-guide.md` update | UX & QA / Captain | Google Antigravity Remote Agent — Orchestrator (exact billing model/tier ID `unknown` in VM) | `~2 min` | `verify_scaffold.py` PASS (HTML SHA-256 parity, CSP allowlist, viewport rules, `node --check`, markdown links); UEFN/Fortnite UI check pending PC | `unknown` (no token/credit telemetry exposed in VM) | Ready for owner direction pick (A, B, or C) before restyling `ta_ui_controller.verse` |
 
 ---
 

@@ -1,45 +1,45 @@
 # UI Style Guide — Target Acquisition (Fortnite Edition)
 
 **Owner Track:** UX & QA (Hudson + Glitch)  
-**Interactive Sample Board:** Open [ui-samples.html](ui-samples.html) in a browser to review all 5 surfaces live before locking final UMG assets.
+**Interactive Sample Board:** Open [ui-samples.html](ui-samples.html) in a browser to compare **3 clutter-free Fortnite-native directions** before locking final Verse/UMG layouts.
+
+> **Status:** Direction **pending Demetre's selection**. The initial dark boxed-dashboard look (carried over from the legacy prototype) was retired. Once you pick Style A, B, or C (or a mix), `verse/ta_ui_controller.verse` will be restyled to match.
 
 ---
 
-## 1. One Coherent UI Language Across All 5 Surfaces
-Every screen shares the same dark tactical glass panel hierarchy, crisp semantic borders, uppercase condensed micro-headers, tabular numeric timers/scores, and color-coded accent bars:
+## 1. Three Candidate Visual Directions
 
-1. **Planning Board** (`ui_input_mode.All`): Pre-round faction picker, squad selector (`Alpha`/`Bravo`/`Charlie`), route recon toggle (`North Express` / `South Industrial`), and `READY` lock-in.
-2. **Primer Gameplay HUD** (`ui_input_mode.None`): Compact perimeter-anchored HUD — top phase/timer/score strip, objective progress bar, squad status pills (human vs. AI-fill), amber interactable callout, and command-view keybind hint.
-3. **Overhead Command View** (`ui_input_mode.All`): Live top-down camera framing the greybox arena with `LIVE SIM — NO PAUSE` badge and discrete tactical command buttons (no fake 3D click-drag promises).
-4. **Linear Getaway HUD** (`ui_input_mode.None`): Point-to-point linear corridor bar (`Stage → Split [North/South] → Rejoin → Extract`, zero laps), vehicle health/speed readout placeholder, and asymmetric Enforcers Intercept vs. Rats Extract objective text.
-5. **Results Screen** (`ui_input_mode.None`): Winner banner, Primer & Getaway breakdown, active route summary, Enforcers vs. Rats final score cards, and next-round reset countdown.
-
----
-
-## 2. Shared Color Palette (Verse `MakeColorFromHex` + Greybox Parity)
-
-| Token | Hex | Verse Helper (`ta_theme`) | Usage |
+| Direction | Feel & Shape Language | When It Fits Best | UEFN Implementation Path |
 | :--- | :--- | :--- | :--- |
-| **Neutral Panel** | `#111827` | `ta_theme.NeutralPanel()` | Primary HUD & modal background (high contrast, translucent alpha where supported) |
-| **Neutral Surface** | `#1F2937` | `ta_theme.NeutralSurface()` | Cards, secondary slots, greybox walls (`#6B7280` in world) |
-| **Amber Interactive** | `#F59E0B` | `ta_theme.AmberInteractive()` | Interactive buttons, doors/terminals, recon switches |
-| **Cyan Objective** | `#06B6D4` | `ta_theme.CyanObjective()` | Enforcers faction accent, active defense objective, timers |
-| **Gold Objective** | `#FACC15` | `ta_theme.GoldObjective()` | Rats faction accent, primary target core, Extraction beacon |
-| **Green Transition** | `#22C55E` | `ta_theme.GreenTransition()` | Vehicle staging zone, Ready confirmation, online/live indicator |
-| **Text Primary** | `#F9FAFB` | `ta_theme.TextPrimary()` | Primary labels, scores, timers |
-| **Text Muted** | `#9CA3AF` | `ta_theme.TextMuted()` | Secondary metadata, keybind hints, AI-fill tags |
+| **A · Fortnite Arcade** | Slanted pills (`-skew-x-7` style), punchy condensed uppercase type, electric cyan vs. vivid gold-orange accents, dark frosted glass with bright edge lines | Classic Fortnite energy — loud, fast to read in combat, unmistakable team contrast | UMG skewed Material/Border shells + Verse data bindings (`ta_types.verse`) |
+| **B · Clean Heist** | Unskewed razor-sharp geometric frosted light/charcoal pills, crisp negative space, hairline progress tracks, color pops strictly for active status | Sleek modern thriller vibe without military-dashboard clutter | UMG sharp rounded-4px widgets + clean light/dark contrast |
+| **C · Ultra-Minimal** | Translucent bare numerals, world-space diamond waypoint, slim single-row floating strips leaving ~90% of the screen completely open | Maximum visibility during driving and gunfights; lean heavily on Fortnite's native HUD | Minimal Verse `player_ui` strips + native Fortnite beacons/map indicators |
+
+---
+
+## 2. Shared Design Rules (Applies to Every Direction)
+- **Zero modal clutter:** No stacked form cards or explanatory paragraphs inside the game viewport — use short 1–3 word labels and icons.
+- **Full-bleed world first:**
+  1. **Planning:** Full-bleed split staging screen (tap left/right faction banners directly + slim bottom `A/B/C · NORTH/SOUTH · READY` dock).
+  2. **Primer HUD:** Razor-slim top score/timer strip + floating world-space objective diamond + compact inline squad dots (`You · P2 · AI`).
+  3. **Overhead Command:** Edge-to-edge live aerial camera with `● LIVE` pill and slim 4-button ping dock (`OBJ`, `VEHICLES`, `NORTH`, `SOUTH`, `EXIT`).
+  4. **Linear Getaway HUD:** Single-line left-to-right progress bar with moving Enforcer/Rat pips (no laps) + compact speed/HP pill.
+  5. **Results:** Full-bleed victory/defeat splash, two clean score pillars, and slim `NEXT` countdown pill.
+- **Greybox Color Parity (Constant Across Styles):**
+
+| Element | Hex | Verse Helper (`ta_theme`) |
+| :--- | :--- | :--- |
+| Neutral Panel / Surface | `#111827` / `#1F2937` | `ta_theme.NeutralPanel()` / `NeutralSurface()` |
+| Amber Interactables | `#F59E0B` | `ta_theme.AmberInteractive()` |
+| Cyan Objective / Enforcers | `#06B6D4` | `ta_theme.CyanObjective()` |
+| Gold Objective / Rats | `#FACC15` | `ta_theme.GoldObjective()` |
+| Green Vehicle Zone | `#22C55E` | `ta_theme.GreenTransition()` |
+| Text Primary / Muted | `#F9FAFB` / `#9CA3AF` | `ta_theme.TextPrimary()` / `TextMuted()` |
 
 ---
 
 ## 3. Accessibility & Cross-Platform Rules
-- **Color + Shape + Text:** Never rely on color alone to distinguish factions, objectives, or branches. Always pair accents with explicit labels (`ENFORCERS`, `RATS`, `NORTH EXPRESS`, `SOUTH INDUSTRIAL`, `AI FILL`).
-- **Safe Zones:** Keep perimeter HUD elements inside the 90% TV/console title-safe margin so console overscan and mobile touch controls never clip text.
-- **Minimum Readability:** Avoid tiny captions; target `>= 12px` equivalent in HTML samples and comfortable UEFN font sizes for 10-foot console viewing and phone screens.
-- **Non-blocking Gameplay HUD:** Use `ui_input_mode.None` during active combat and driving; switch to `ui_input_mode.All` strictly inside Planning Board and Overhead Command overlays, and guarantee removal on phase end, elimination edge cases, and round reset.
-- **Hardware Scaling:** Avoid heavy per-frame canvas rebuilds in Verse; create each player's HUD once in `EnsureHud(...)` and update only changed `text_block` values via `SetText(...)`.
-
----
-
-## 4. Slice 1 → Production UI Upgrade Path
-- **Slice 1 (Current Scaffold):** Pure Verse `player_ui` (`canvas`, `stack_box`, `overlay`, `color_block`, `text_block`, `button_loud`) — zero binary asset dependencies, fast iteration on PC.
-- **Slice 2 (After Playtest Approval):** Swap visual shells for authored UMG Widget Blueprints + Viewmodel bindings (e.g., Custom Squad View) while keeping the **exact same** `match_snapshot` and `player_match_state` data contracts in `verse/ta_types.verse`.
+- Always pair color with explicit short labels (`ENF`, `RAT`, `NORTH`, `SOUTH`, `AI`).
+- Keep floating perimeter pills inside the 90% TV/console title-safe margin so console overscan and mobile touch controls never clip text.
+- Use `ui_input_mode.None` during combat and driving; switch to `ui_input_mode.All` strictly for Planning and Overhead Command button docks.
+- Keep `match_snapshot` and `player_match_state` in [../verse/ta_types.verse](../verse/ta_types.verse) unchanged when swapping from Slice 1 Verse `player_ui` to Slice 2 UMG Widget Blueprints.

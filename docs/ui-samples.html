@@ -3,396 +3,553 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Target Acquisition — UI Sample Board</title>
+  <title>Target Acquisition — Fortnite UI Concepts</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    @keyframes ta-ping-ring {
+      0% { transform: scale(0.4); opacity: 0.95; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+    .ta-ping-anim {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: ta-ping-ring 1.15s ease-out infinite;
+    }
+    @keyframes ta-pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .ta-live-dot {
+      animation: ta-pulse-dot 1.4s ease-in-out infinite;
+    }
+    .style-arcade .ta-skew { transform: skewX(-7deg); }
+    .style-arcade .ta-unskew { transform: skewX(7deg); display: inline-block; }
+    .style-arcade .ta-pill {
+      background: rgba(15, 23, 42, 0.86);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      color: #F8FAFC;
+    }
+    .style-heist .ta-skew { transform: none; }
+    .style-heist .ta-unskew { transform: none; display: inline-block; }
+    .style-heist .ta-pill {
+      background: rgba(248, 250, 252, 0.92);
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+      color: #0F172A;
+      border-radius: 4px !important;
+    }
+    .style-heist .ta-muted { color: #475569 !important; }
+    .style-minimal .ta-skew { transform: none; }
+    .style-minimal .ta-unskew { transform: none; display: inline-block; }
+    .style-minimal .ta-pill {
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      color: #FFFFFF;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+    }
+    .ta-viewport {
+      aspect-ratio: 16 / 9;
+      min-height: 360px;
+      position: relative;
+      overflow: hidden;
+      background: #0F172A;
+    }
+    @media (max-width: 639px) {
+      .ta-viewport {
+        aspect-ratio: auto;
+        min-height: 430px;
+      }
+    }
+    .ta-toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
 </head>
-<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 sm:p-6 m-0">
-  <div class="max-w-5xl mx-auto space-y-4 min-w-0">
-    <!-- Top Viewer Header -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="min-w-0">
-        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-          Moffett Media · Target Acquisition — Fortnite Edition
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 sm:p-5 m-0">
+  <div class="max-w-5xl mx-auto space-y-3 min-w-0">
+
+    <!-- Compact Viewer Chrome -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold leading-tight">Target Acquisition — UI Directions</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Compare 3 clutter-free Fortnite-native looks over live world scenes.</p>
         </div>
-        <h1 class="text-lg sm:text-xl font-bold leading-tight mt-0.5">
-          Coherent UI Sample Board (Slice 1 Draft)
-        </h1>
-        <p class="text-xs text-[var(--muted-foreground)] mt-1">
-          Preview all 5 surfaces sharing one Verse/UMG design language before finalizing assets.
-        </p>
+        <!-- Compact Faction Toggle -->
+        <div class="flex items-center gap-1.5 shrink-0" role="group" aria-label="Faction view">
+          <button id="btn-enf" type="button" class="px-2.5 py-1 rounded-md text-xs font-bold border cursor-pointer transition">ENF</button>
+          <button id="btn-rat" type="button" class="px-2.5 py-1 rounded-md text-xs font-bold border cursor-pointer transition">RAT</button>
+        </div>
       </div>
-      <!-- Global Faction Perspective Switch -->
-      <div class="flex items-center gap-2 shrink-0" role="group" aria-label="Faction perspective">
-        <span class="text-xs font-medium text-[var(--muted-foreground)]">View as:</span>
-        <button id="btn-faction-enforcers" type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer"
-          style="background:#06B6D4;color:#082F49;border-color:#22D3EE;">
-          ENFORCERS
-        </button>
-        <button id="btn-faction-rats" type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer"
-          style="background:transparent;color:var(--foreground);border-color:var(--border);">
-          RATS
-        </button>
+
+      <!-- Style Switcher Row -->
+      <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-0.5" role="group" aria-label="Visual direction">
+        <button type="button" data-style="arcade" class="style-btn px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer shrink-0 transition">A · Fortnite Arcade</button>
+        <button type="button" data-style="heist" class="style-btn px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer shrink-0 transition">B · Clean Heist</button>
+        <button type="button" data-style="minimal" class="style-btn px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer shrink-0 transition">C · Ultra-Minimal</button>
       </div>
+
+      <!-- Screen Tab Row -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap border-t border-[var(--border)] pt-2.5" role="tablist" aria-label="Game screens">
+        <button type="button" role="tab" data-tab="planning" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer shrink-0 transition">1. Planning</button>
+        <button type="button" role="tab" data-tab="primer" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer shrink-0 transition">2. Primer HUD</button>
+        <button type="button" role="tab" data-tab="command" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer shrink-0 transition">3. Overhead</button>
+        <button type="button" role="tab" data-tab="getaway" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer shrink-0 transition">4. Getaway</button>
+        <button type="button" role="tab" data-tab="results" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer shrink-0 transition">5. Results</button>
+      </nav>
     </header>
 
-    <!-- Horizontally Scrollable Surface Tab Strip -->
-    <nav class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1" role="tablist" aria-label="UI surfaces">
-      <button type="button" role="tab" data-tab="planning" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer shrink-0">1. Planning Board</button>
-      <button type="button" role="tab" data-tab="primer" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer shrink-0">2. Primer HUD</button>
-      <button type="button" role="tab" data-tab="command" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer shrink-0">3. Overhead Command</button>
-      <button type="button" role="tab" data-tab="getaway" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer shrink-0">4. Linear Getaway HUD</button>
-      <button type="button" role="tab" data-tab="results" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer shrink-0">5. Results Screen</button>
-    </nav>
+    <!-- Full-Bleed Stylized Game Viewport -->
+    <main id="viewport" class="ta-viewport style-arcade rounded-2xl border border-[var(--border)] shadow-lg select-none">
 
-    <!-- Simulated Game Viewport Frame (renders exact Target Acquisition greybox/UI palette) -->
-    <main class="rounded-2xl overflow-hidden border border-[var(--border)] shadow-sm" style="background:#0B1220;color:#F9FAFB;">
-      <!-- Persistent Unified Top HUD Bar (matches ta_ui_controller.EnsureHud) -->
-      <div class="px-3 sm:px-5 pt-3">
-        <div class="rounded-lg border overflow-hidden" style="background:#111827;border-color:#374151;">
-          <div id="hud-accent-strip" class="h-1 w-full" style="background:#06B6D4;"></div>
-          <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-              <span id="hud-phase-badge" class="font-bold tracking-wide px-2 py-0.5 rounded" style="background:#1F2937;color:#F9FAFB;">PLANNING</span>
-              <span id="hud-timer" class="font-mono font-bold tabular-nums" style="color:#FACC15;">00:45</span>
-              <span id="hud-scenario" class="hidden sm:inline truncate" style="color:#9CA3AF;">Relay Vault Breakout</span>
-            </div>
-            <div class="flex items-center gap-2 font-mono font-bold tabular-nums">
-              <span style="color:#06B6D4;">ENF <span id="score-enf">0</span></span>
-              <span style="color:#6B7280;">—</span>
-              <span style="color:#FACC15;"><span id="score-rat">0</span> RAT</span>
-            </div>
-          </div>
-          <div class="px-3 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 border-t" style="background:#0F172A;border-color:#1F2937;">
-            <span id="hud-player-meta" style="color:#9CA3AF;">ENFORCERS · SQUAD ALPHA · ROUTE: UNDECIDED</span>
-            <span id="hud-live-callout" class="font-semibold" style="color:#22D3EE;">CMD: Hold the Primer sector.</span>
+      <!-- SCREEN 1: PLANNING (Full-Bleed Split Staging — NO Modal Form) -->
+      <section id="screen-planning" class="ta-screen absolute inset-0">
+        <!-- Sunlit Staging Bay Backdrop -->
+        <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+          <defs>
+            <linearGradient id="planSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0EA5E9" />
+              <stop offset="55%" stop-color="#38BDF8" />
+              <stop offset="100%" stop-color="#E0F2FE" />
+            </linearGradient>
+            <linearGradient id="planFloor" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#164E63" />
+              <stop offset="50%" stop-color="#334155" />
+              <stop offset="100%" stop-color="#78350F" />
+            </linearGradient>
+          </defs>
+          <rect width="1280" height="440" fill="url(#planSky)" />
+          <!-- Distant skyline silhouettes -->
+          <polygon points="0,440 0,310 90,310 110,270 185,270 205,335 310,335 340,290 420,290 440,360 850,360 880,285 960,285 990,330 1110,330 1140,255 1230,255 1280,310 1280,440" fill="#7DD3FC" opacity="0.65" />
+          <!-- Staging hangar deck -->
+          <polygon points="0,440 1280,440 1280,720 0,720" fill="url(#planFloor)" />
+          <!-- Split glow lanes -->
+          <polygon points="0,440 590,440 430,720 0,720" fill="#06B6D4" opacity="0.22" />
+          <polygon points="690,440 1280,440 1280,720 850,720" fill="#FACC15" opacity="0.22" />
+          <!-- Center divider stripe -->
+          <polygon points="635,440 645,440 658,720 622,720" fill="#F8FAFC" opacity="0.35" />
+          <!-- Hangar overhead beams -->
+          <polygon points="0,0 1280,0 1180,95 100,95" fill="#1E293B" opacity="0.28" />
+          <rect x="0" y="432" width="1280" height="8" fill="#F59E0B" opacity="0.65" />
+          <!-- Left team silhouettes (Enforcers) -->
+          <g fill="#083344" opacity="0.72">
+            <ellipse cx="260" cy="495" rx="22" ry="24" />
+            <path d="M225,650 Q232,525 260,520 Q288,525 295,650 Z" />
+            <ellipse cx="350" cy="508" rx="18" ry="20" opacity="0.8" />
+            <path d="M322,645 Q328,534 350,530 Q372,534 378,645 Z" opacity="0.8" />
+          </g>
+          <!-- Right team silhouettes (Rats) -->
+          <g fill="#451A03" opacity="0.72">
+            <ellipse cx="1015" cy="495" rx="22" ry="24" />
+            <path d="M980,650 Q987,525 1015,520 Q1043,525 1050,650 Z" />
+            <ellipse cx="925" cy="508" rx="18" ry="20" opacity="0.8" />
+            <path d="M897,645 Q903,534 925,530 Q947,534 953,645 Z" opacity="0.8" />
+          </g>
+          <!-- Vehicle bays faint shapes -->
+          <rect x="545" y="485" width="190" height="10" rx="5" fill="#22C55E" opacity="0.65" />
+        </svg>
+
+        <!-- Minimal Top Pill -->
+        <div class="absolute top-3 left-0 right-0 flex justify-center px-3">
+          <div class="ta-pill ta-skew px-4 py-1.5 rounded-full flex items-center gap-3 text-xs font-extrabold tracking-wider uppercase">
+            <span class="ta-unskew">RELAY VAULT</span>
+            <span class="ta-unskew font-mono tabular-nums" style="color:#F59E0B;">0:45</span>
           </div>
         </div>
-      </div>
 
-      <!-- TAB 1: PLANNING BOARD -->
-      <section id="panel-planning" class="tab-panel p-4 sm:p-6">
-        <div class="max-w-2xl mx-auto rounded-xl border overflow-hidden" style="background:#111827;border-color:#374151;">
-          <div class="h-1.5 w-full" style="background:#F59E0B;"></div>
-          <div class="p-4 sm:p-5 space-y-4">
-            <div class="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <div class="text-xs font-semibold uppercase tracking-wider" style="color:#F59E0B;">Pre-Round Briefing · UI Input: All</div>
-                <h2 class="text-lg font-bold mt-0.5">Relay Vault Breakout</h2>
-                <p class="text-xs mt-1" style="color:#9CA3AF;">Pick faction, squad slot, and recon branch. Empty squad slots backfill with AI on foot during Primer.</p>
-              </div>
-              <span id="plan-ready-pill" class="text-xs font-bold px-2.5 py-1 rounded-full" style="background:#1F2937;color:#F59E0B;border:1px solid #F59E0B;">WAITING</span>
-            </div>
+        <!-- Split Hero Clickable Faction Zones -->
+        <div class="absolute inset-x-3 sm:inset-x-8 top-16 bottom-20 grid grid-cols-2 gap-3 sm:gap-6 items-center">
+          <button type="button" id="plan-pick-enf" class="ta-skew group h-40 sm:h-52 rounded-xl flex flex-col items-center justify-center gap-2 cursor-pointer transition border-2" style="background:rgba(6,182,212,0.22);border-color:#06B6D4;">
+            <span class="ta-unskew text-xl sm:text-3xl font-black tracking-wider text-white drop-shadow">ENFORCERS</span>
+            <span class="ta-unskew px-2.5 py-0.5 rounded-full text-xs font-bold uppercase" style="background:#06B6D4;color:#082F49;">HOLD</span>
+          </button>
+          <button type="button" id="plan-pick-rat" class="ta-skew group h-40 sm:h-52 rounded-xl flex flex-col items-center justify-center gap-2 cursor-pointer transition border-2" style="background:rgba(250,204,21,0.12);border-color:rgba(250,204,21,0.45);">
+            <span class="ta-unskew text-xl sm:text-3xl font-black tracking-wider text-white drop-shadow">RATS</span>
+            <span class="ta-unskew px-2.5 py-0.5 rounded-full text-xs font-bold uppercase" style="background:#FACC15;color:#422006;">ESCAPE</span>
+          </button>
+        </div>
 
-            <!-- Faction Picker -->
-            <div class="space-y-1.5">
-              <div class="text-xs font-semibold uppercase tracking-wider" style="color:#9CA3AF;">Faction</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button type="button" id="plan-enf" class="p-3 rounded-lg border text-left cursor-pointer transition" style="background:#1F2937;border-color:#06B6D4;">
-                  <div class="text-xs font-bold" style="color:#06B6D4;">ENFORCERS (TEAM 1)</div>
-                  <div class="text-xs mt-1" style="color:#D1D5DB;">Defend Primer core, intercept getaway vehicles before extraction.</div>
-                </button>
-                <button type="button" id="plan-rat" class="p-3 rounded-lg border text-left cursor-pointer transition" style="background:#1F2937;border-color:#374151;">
-                  <div class="text-xs font-bold" style="color:#FACC15;">RATS (TEAM 2)</div>
-                  <div class="text-xs mt-1" style="color:#D1D5DB;">Capture Primer objective, reach Green Zone, extract down a branch.</div>
-                </button>
-              </div>
+        <!-- Slim Floating Bottom Dock -->
+        <div class="absolute bottom-3 left-0 right-0 flex justify-center px-3">
+          <div class="ta-pill ta-skew px-2.5 py-2 rounded-xl flex flex-wrap items-center justify-center gap-2 text-xs">
+            <div class="flex items-center gap-1" aria-label="Squad selector">
+              <button type="button" data-squad="A" class="squad-btn px-2.5 py-1 rounded font-bold cursor-pointer"><span class="ta-unskew">A</span></button>
+              <button type="button" data-squad="B" class="squad-btn px-2.5 py-1 rounded font-bold cursor-pointer"><span class="ta-unskew">B</span></button>
+              <button type="button" data-squad="C" class="squad-btn px-2.5 py-1 rounded font-bold cursor-pointer"><span class="ta-unskew">C</span></button>
             </div>
-
-            <!-- Squad Picker -->
-            <div class="space-y-1.5">
-              <div class="text-xs font-semibold uppercase tracking-wider" style="color:#9CA3AF;">Squad Slot (Up to 3 per team)</div>
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" data-squad="ALPHA" class="squad-btn px-2 py-2 rounded-lg text-xs font-bold border cursor-pointer">ALPHA</button>
-                <button type="button" data-squad="BRAVO" class="squad-btn px-2 py-2 rounded-lg text-xs font-bold border cursor-pointer">BRAVO</button>
-                <button type="button" data-squad="CHARLIE" class="squad-btn px-2 py-2 rounded-lg text-xs font-bold border cursor-pointer">CHARLIE</button>
-              </div>
+            <span class="opacity-30">|</span>
+            <div class="flex items-center gap-1" aria-label="Branch recon">
+              <button type="button" data-branch="NORTH" class="branch-btn px-2.5 py-1 rounded font-bold cursor-pointer"><span class="ta-unskew">NORTH</span></button>
+              <button type="button" data-branch="SOUTH" class="branch-btn px-2.5 py-1 rounded font-bold cursor-pointer"><span class="ta-unskew">SOUTH</span></button>
             </div>
-
-            <!-- Branch Recon -->
-            <div class="space-y-1.5">
-              <div class="text-xs font-semibold uppercase tracking-wider" style="color:#9CA3AF;">Getaway Branch Recon (No Laps — Point-to-Point)</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <button type="button" data-branch="NORTH EXPRESS" class="branch-btn px-3 py-2 rounded-lg text-xs font-semibold border text-left cursor-pointer">
-                  <span class="font-bold">NORTH EXPRESS</span>
-                  <span class="block mt-0.5" style="color:#9CA3AF;">Wide highway · fast sightlines · boost pads</span>
-                </button>
-                <button type="button" data-branch="SOUTH INDUSTRIAL" class="branch-btn px-3 py-2 rounded-lg text-xs font-semibold border text-left cursor-pointer">
-                  <span class="font-bold">SOUTH INDUSTRIAL</span>
-                  <span class="block mt-0.5" style="color:#9CA3AF;">Tight turns · cover · amber hazards</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs" style="color:#9CA3AF;">Camera default: Stock 3P (FP proof gated)</span>
-              <button type="button" id="btn-ready" class="px-4 py-2 rounded-lg text-xs font-bold cursor-pointer" style="background:#22C55E;color:#052E16;">
-                LOCK IN &amp; READY
-              </button>
-            </div>
+            <button type="button" id="btn-ready" class="px-4 py-1.5 rounded-lg font-black uppercase tracking-wide cursor-pointer transition" style="background:#22C55E;color:#052E16;">
+              <span class="ta-unskew" id="ready-label">READY</span>
+            </button>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: PRIMER GAMEPLAY HUD -->
-      <section id="panel-primer" class="tab-panel hidden p-4 sm:p-6 space-y-4">
-        <div class="rounded-xl border p-4 sm:p-5 relative overflow-hidden" style="background:linear-gradient(135deg,#1E293B 0%,#111827 65%,#0F172A 100%);border-color:#374151;">
-          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-            <!-- Objective Progress Card -->
-            <div class="rounded-lg border p-3 w-full sm:w-80 space-y-2" style="background:rgba(17,24,39,0.92);border-color:#06B6D4;">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold" style="color:#FACC15;">PRIMER OBJECTIVE</span>
-                <span id="primer-pct" class="font-mono font-bold tabular-nums" style="color:#F9FAFB;">45%</span>
-              </div>
-              <div class="text-xs font-semibold" id="primer-obj-label" style="color:#F9FAFB;">Defend Relay Core — Hold Sector</div>
-              <div class="w-full h-2.5 rounded-full overflow-hidden" style="background:#1F2937;">
-                <div id="primer-bar" class="h-full rounded-full transition-all" style="width:45%;background:linear-gradient(90deg,#06B6D4,#FACC15);"></div>
-              </div>
-              <div class="flex items-center gap-2 pt-1">
-                <button type="button" id="btn-sim-cap" class="px-2.5 py-1 rounded text-xs font-bold cursor-pointer" style="background:#F59E0B;color:#1C1917;">Simulate +20%</button>
-                <button type="button" id="btn-reset-cap" class="px-2.5 py-1 rounded text-xs font-semibold border cursor-pointer" style="border-color:#4B5563;color:#D1D5DB;">Reset</button>
-              </div>
-            </div>
+      <!-- SCREEN 2: PRIMER GAMEPLAY HUD (90% Open World) -->
+      <section id="screen-primer" class="ta-screen hidden absolute inset-0">
+        <!-- Bright Sunlit Greybox Arena Perspective -->
+        <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+          <defs>
+            <linearGradient id="arenaSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0284C7" />
+              <stop offset="65%" stop-color="#7DD3FC" />
+              <stop offset="100%" stop-color="#FEF3C7" />
+            </linearGradient>
+          </defs>
+          <rect width="1280" height="400" fill="url(#arenaSky)" />
+          <!-- Soft clouds -->
+          <ellipse cx="260" cy="115" rx="95" ry="28" fill="#FFFFFF" opacity="0.65" />
+          <ellipse cx="960" cy="150" rx="130" ry="34" fill="#FFFFFF" opacity="0.55" />
+          <!-- Arena ground -->
+          <rect y="390" width="1280" height="330" fill="#CBD5E1" />
+          <!-- Courtyard grid lines -->
+          <g stroke="#94A3B8" stroke-width="2" opacity="0.5">
+            <line x1="640" y1="390" x2="0" y2="720" />
+            <line x1="640" y1="390" x2="320" y2="720" />
+            <line x1="640" y1="390" x2="960" y2="720" />
+            <line x1="640" y1="390" x2="1280" y2="720" />
+            <line x1="0" y1="470" x2="1280" y2="470" />
+            <line x1="0" y1="570" x2="1280" y2="570" />
+          </g>
+          <!-- Neutral greybox structures -->
+          <polygon points="0,235 280,280 280,500 0,585" fill="#64748B" />
+          <polygon points="280,280 350,305 350,475 280,500" fill="#475569" />
+          <polygon points="1280,220 960,295 960,505 1280,580" fill="#64748B" />
+          <polygon points="960,295 900,318 900,485 960,505" fill="#475569" />
+          <!-- Center cover wall -->
+          <rect x="465" y="340" width="350" height="90" rx="4" fill="#6B7280" />
+          <!-- Amber interactive shutter -->
+          <rect x="575" y="330" width="130" height="100" rx="3" fill="#F59E0B" opacity="0.92" />
+          <rect x="590" y="348" width="100" height="6" fill="#78350F" opacity="0.55" />
+          <rect x="590" y="366" width="100" height="6" fill="#78350F" opacity="0.55" />
+          <rect x="590" y="384" width="100" height="6" fill="#78350F" opacity="0.55" />
+          <!-- Green transition glow peeking past shutter -->
+          <rect x="580" y="426" width="120" height="12" fill="#22C55E" opacity="0.85" />
+          <!-- Ground objective ring -->
+          <ellipse cx="640" cy="525" rx="115" ry="26" fill="#06B6D4" opacity="0.22" stroke="#06B6D4" stroke-width="5" />
+          <!-- Crosshair dot -->
+          <circle cx="640" cy="360" r="3" fill="#FFFFFF" opacity="0.9" />
+          <circle cx="640" cy="360" r="14" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.5" />
+        </svg>
 
-            <!-- Squad Roster (Human + AI Fill) -->
-            <div class="rounded-lg border p-3 w-full sm:w-64 space-y-1.5" style="background:rgba(17,24,39,0.92);border-color:#374151;">
-              <div class="text-xs font-bold uppercase tracking-wider" style="color:#9CA3AF;">Squad Status</div>
-              <div class="flex items-center justify-between text-xs py-1 border-b" style="border-color:#1F2937;">
-                <span class="font-semibold">Player 1 (You)</span>
-                <span class="px-1.5 py-0.5 rounded font-semibold" style="background:#064E3B;color:#6EE7B7;">ALPHA</span>
-              </div>
-              <div class="flex items-center justify-between text-xs py-1 border-b" style="border-color:#1F2937;">
-                <span>Teammate 2</span>
-                <span class="px-1.5 py-0.5 rounded font-semibold" style="background:#1F2937;color:#93C5FD;">BRAVO</span>
-              </div>
-              <div class="flex items-center justify-between text-xs py-1">
-                <span style="color:#9CA3AF;">Guard Bot #1</span>
-                <span class="px-1.5 py-0.5 rounded font-semibold" style="background:#374151;color:#FDE68A;">AI FILL</span>
-              </div>
-            </div>
+        <!-- Razor-Slim Top Score & Timer Strip -->
+        <div class="absolute top-3 left-0 right-0 flex flex-col items-center gap-1.5 px-3">
+          <div class="ta-pill ta-skew px-4 py-1.5 rounded-full flex items-center gap-3 text-xs font-extrabold tracking-wider">
+            <span class="ta-unskew font-mono tabular-nums" style="color:#06B6D4;">ENF 0</span>
+            <span class="ta-unskew font-mono tabular-nums" id="primer-timer">02:54</span>
+            <span class="ta-unskew font-mono tabular-nums" style="color:#FACC15;">0 RAT</span>
           </div>
+          <div class="w-48 sm:w-64 h-1.5 rounded-full overflow-hidden" style="background:rgba(15,23,42,0.55);">
+            <div id="primer-bar" class="h-full rounded-full transition-all duration-300" style="width:45%;background:linear-gradient(90deg,#06B6D4,#FACC15);"></div>
+          </div>
+        </div>
 
-          <!-- Center Amber Interactable & Bottom Keybinds -->
-          <div class="mt-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-            <div class="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold w-fit" style="background:rgba(17,24,39,0.92);border-color:#F59E0B;color:#FDE68A;">
-              <span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:#F59E0B;"></span>
-              <span>[E] Toggle Amber Security Shutter</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="px-2.5 py-1.5 rounded-lg border font-mono" style="background:#111827;border-color:#22C55E;color:#86EFAC;">[TAB] Overhead Command</span>
-              <span class="px-2.5 py-1.5 rounded-lg border font-mono" style="background:#111827;border-color:#4B5563;color:#D1D5DB;">Next: Green Vehicle Zone</span>
-            </div>
+        <!-- Floating World-Space Objective Diamond (Interactive!) -->
+        <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-4 flex flex-col items-center gap-1">
+          <button type="button" id="btn-cap-obj" class="cursor-pointer group flex flex-col items-center gap-1" title="Click to simulate objective capture">
+            <span class="w-9 h-9 flex items-center justify-center rounded-sm border-2 shadow-lg transition group-hover:scale-110" style="transform:rotate(45deg);background:rgba(6,182,212,0.85);border-color:#FACC15;">
+              <span id="primer-pct-diamond" class="text-xs font-black text-slate-950" style="transform:rotate(-45deg);">45</span>
+            </span>
+            <span class="ta-pill px-2 py-0.5 rounded text-xs font-bold tracking-wide">38m · TAP</span>
+          </button>
+        </div>
+
+        <!-- Contextual Amber Prompt (Bottom-Center) -->
+        <div class="absolute bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2">
+          <div class="ta-pill ta-skew px-3 py-1 rounded-full flex items-center gap-2 text-xs font-bold">
+            <span class="ta-unskew px-1.5 py-0.5 rounded font-black" style="background:#F59E0B;color:#1C1917;">E</span>
+            <span class="ta-unskew">SHUTTER</span>
+          </div>
+        </div>
+
+        <!-- Bottom Perimeter Micro-Pills -->
+        <div class="absolute bottom-3 inset-x-3 flex items-center justify-between gap-2 text-xs font-bold">
+          <div class="ta-pill ta-skew px-3 py-1.5 rounded-full flex items-center gap-2">
+            <span class="ta-unskew flex items-center gap-2">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full inline-block" style="background:#22C55E;"></span>You</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full inline-block" style="background:#06B6D4;"></span>P2</span>
+              <span class="ta-muted inline-flex items-center gap-1 opacity-80"><span class="w-2 h-2 rounded-full inline-block" style="background:#F59E0B;"></span>AI</span>
+            </span>
+          </div>
+          <button type="button" id="btn-jump-cmd" class="ta-pill ta-skew px-3 py-1.5 rounded-full cursor-pointer hover:opacity-90 transition">
+            <span class="ta-unskew font-mono"><span style="color:#22C55E;">[TAB]</span> CMD</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: OVERHEAD COMMAND (Full-Bleed Aerial Live Map — NO Boxed Card) -->
+      <section id="screen-command" class="ta-screen hidden absolute inset-0">
+        <!-- Edge-to-Edge Sunlit Aerial Greybox World -->
+        <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+          <!-- Sunlit terrain base -->
+          <rect width="1280" height="720" fill="#5F8D4E" />
+          <!-- Subtle contour patches -->
+          <ellipse cx="220" cy="140" rx="220" ry="120" fill="#709F5E" opacity="0.5" />
+          <ellipse cx="1020" cy="610" rx="260" ry="140" fill="#4D783E" opacity="0.55" />
+          <!-- Asphalt aprons -->
+          <rect x="65" y="155" width="315" height="410" rx="18" fill="#64748B" stroke="#CBD5E1" stroke-width="4" />
+          <!-- Primer Arena buildings -->
+          <rect x="115" y="210" width="90" height="90" rx="6" fill="#475569" />
+          <rect x="245" y="425" width="90" height="90" rx="6" fill="#475569" />
+          <rect x="115" y="430" width="75" height="55" rx="4" fill="#334155" />
+          <!-- Cyan/Gold Primer Core -->
+          <circle cx="220" cy="360" r="46" fill="#06B6D4" fill-opacity="0.35" stroke="#06B6D4" stroke-width="5" />
+          <circle cx="220" cy="360" r="16" fill="#FACC15" />
+          <!-- Amber Gate -->
+          <rect x="370" y="305" width="20" height="110" rx="4" fill="#F59E0B" />
+          <!-- Green Vehicle Staging Zone -->
+          <rect x="405" y="215" width="165" height="290" rx="14" fill="#22C55E" fill-opacity="0.34" stroke="#22C55E" stroke-width="5" />
+          <!-- Vehicles in staging -->
+          <rect x="435" y="265" width="44" height="24" rx="5" fill="#FACC15" stroke="#1E293B" stroke-width="2" />
+          <rect x="435" y="310" width="44" height="24" rx="5" fill="#FACC15" stroke="#1E293B" stroke-width="2" />
+          <rect x="502" y="395" width="44" height="24" rx="5" fill="#06B6D4" stroke="#1E293B" stroke-width="2" />
+          <rect x="502" y="440" width="44" height="24" rx="5" fill="#06B6D4" stroke="#1E293B" stroke-width="2" />
+          <!-- One-Way Branching Getaway Roads (NO LOOPS) -->
+          <path id="map-north" d="M 570 305 C 655 305, 655 155, 760 155 L 945 155 C 1020 155, 1020 315, 1070 325" fill="none" stroke="#94A3B8" stroke-width="52" stroke-linecap="round" />
+          <path d="M 570 305 C 655 305, 655 155, 760 155 L 945 155 C 1020 155, 1020 315, 1070 325" fill="none" stroke="#334155" stroke-width="40" stroke-linecap="round" />
+          <path id="map-north-line" d="M 570 305 C 655 305, 655 155, 760 155 L 945 155 C 1020 155, 1020 315, 1070 325" fill="none" stroke="#F59E0B" stroke-width="5" stroke-dasharray="14 14" opacity="0.95" />
+
+          <path id="map-south" d="M 570 415 C 655 415, 655 565, 760 565 L 945 565 C 1020 565, 1020 405, 1070 395" fill="none" stroke="#94A3B8" stroke-width="52" stroke-linecap="round" />
+          <path d="M 570 415 C 655 415, 655 565, 760 565 L 945 565 C 1020 565, 1020 405, 1070 395" fill="none" stroke="#334155" stroke-width="40" stroke-linecap="round" />
+          <path id="map-south-line" d="M 570 415 C 655 415, 655 565, 760 565 L 945 565 C 1020 565, 1020 405, 1070 395" fill="none" stroke="#E2E8F0" stroke-width="4" stroke-dasharray="14 14" opacity="0.45" />
+
+          <!-- Minimal World Labels -->
+          <text x="220" y="135" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="800" opacity="0.9">PRIMER</text>
+          <text x="488" y="195" text-anchor="middle" fill="#DCFCE7" font-size="16" font-weight="800">VEHICLES</text>
+          <text x="855" y="114" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">NORTH →</text>
+          <text x="855" y="618" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">SOUTH →</text>
+
+          <!-- Gold Extraction Zone -->
+          <rect x="1065" y="265" width="150" height="190" rx="18" fill="#FACC15" fill-opacity="0.38" stroke="#FACC15" stroke-width="6" />
+          <text x="1140" y="366" text-anchor="middle" fill="#FEF08A" font-size="18" font-weight="900">EXTRACT</text>
+
+          <!-- Expanding Ping Ring -->
+          <circle id="cmd-ping-ring" class="ta-ping-anim" cx="220" cy="360" r="24" fill="none" stroke="#FACC15" stroke-width="5" />
+          <circle id="cmd-ping-dot" cx="220" cy="360" r="8" fill="#FACC15" stroke="#0F172A" stroke-width="2" />
+
+          <!-- Live Animated Units -->
+          <circle id="cmd-u1" cx="190" cy="315" r="10" fill="#06B6D4" stroke="#FFFFFF" stroke-width="3" />
+          <circle id="cmd-u2" cx="270" cy="390" r="10" fill="#FACC15" stroke="#0F172A" stroke-width="3" />
+          <circle id="cmd-u3" cx="465" cy="295" r="9" fill="#FACC15" stroke="#0F172A" stroke-width="2" />
+        </svg>
+
+        <!-- Minimal Top-Left LIVE Pill -->
+        <div class="absolute top-3 left-3">
+          <div class="ta-pill ta-skew px-3 py-1 rounded-full inline-flex items-center gap-2 text-xs font-black tracking-wider">
+            <span class="ta-unskew inline-flex items-center gap-1.5">
+              <span class="ta-live-dot w-2 h-2 rounded-full inline-block" style="background:#22C55E;"></span>
+              LIVE
+            </span>
+          </div>
+        </div>
+
+        <!-- Transient Callout Toast -->
+        <div class="absolute top-3 right-3">
+          <div id="cmd-toast" class="ta-toast ta-pill ta-skew px-3 py-1 rounded-full text-xs font-bold opacity-95">
+            <span class="ta-unskew" id="cmd-toast-text">PING: OBJ</span>
+          </div>
+        </div>
+
+        <!-- Slim Floating 4-Button Tactical Ping Dock -->
+        <div class="absolute bottom-3 left-0 right-0 flex justify-center px-2">
+          <div class="ta-pill ta-skew px-2 py-1.5 rounded-xl flex items-center gap-1.5 overflow-x-auto whitespace-nowrap text-xs font-black">
+            <button type="button" data-ping="OBJ" data-x="220" data-y="360" class="ping-btn px-3 py-1.5 rounded-lg cursor-pointer transition" style="background:#06B6D4;color:#082F49;"><span class="ta-unskew">OBJ</span></button>
+            <button type="button" data-ping="VEHICLES" data-x="488" data-y="360" class="ping-btn px-3 py-1.5 rounded-lg cursor-pointer transition" style="background:#22C55E;color:#052E16;"><span class="ta-unskew">VEHICLES</span></button>
+            <button type="button" data-ping="NORTH" data-x="855" data-y="155" class="ping-btn px-3 py-1.5 rounded-lg cursor-pointer transition" style="background:#F59E0B;color:#1C1917;"><span class="ta-unskew">NORTH</span></button>
+            <button type="button" data-ping="SOUTH" data-x="855" data-y="565" class="ping-btn px-3 py-1.5 rounded-lg cursor-pointer transition" style="background:#F59E0B;color:#1C1917;"><span class="ta-unskew">SOUTH</span></button>
+            <button type="button" id="btn-cmd-exit" class="px-3 py-1.5 rounded-lg border cursor-pointer transition" style="border-color:rgba(148,163,184,0.5);"><span class="ta-unskew">EXIT</span></button>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: OVERHEAD COMMAND VIEW -->
-      <section id="panel-command" class="tab-panel hidden p-4 sm:p-6 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full font-bold" style="background:#052E16;color:#4ADE80;border:1px solid #22C55E;">
-            <span class="w-2 h-2 rounded-full inline-block" style="background:#22C55E;"></span>
-            LIVE SIM — NO PAUSE
-          </div>
-          <span style="color:#9CA3AF;">Discrete tactical buttons (Verse UI — no 3D click-drag raycasting)</span>
-        </div>
+      <!-- SCREEN 4: LINEAR GETAWAY HUD (Speed + One-Way Clarity) -->
+      <section id="screen-getaway" class="ta-screen hidden absolute inset-0">
+        <!-- Dynamic Highway Chase Perspective SVG -->
+        <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+          <defs>
+            <linearGradient id="gtSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1D4ED8" />
+              <stop offset="52%" stop-color="#F97316" />
+              <stop offset="100%" stop-color="#FDE047" />
+            </linearGradient>
+          </defs>
+          <rect width="1280" height="390" fill="url(#gtSky)" />
+          <!-- Distant sun + extraction beam -->
+          <circle cx="640" cy="340" r="68" fill="#FEF08A" opacity="0.85" />
+          <rect x="630" y="0" width="20" height="340" fill="#FACC15" opacity="0.45" />
+          <!-- Hills -->
+          <polygon points="0,390 0,305 240,265 440,340 640,340 860,335 1060,250 1280,295 1280,390" fill="#334155" opacity="0.8" />
+          <!-- Ground -->
+          <rect y="385" width="1280" height="335" fill="#1E293B" />
+          <!-- Highway perspective splitting into North & South -->
+          <polygon points="560,385 720,385 1190,720 90,720" fill="#475569" />
+          <!-- Center lane dashes -->
+          <polygon points="636,395 644,395 654,500 626,500" fill="#FACC15" opacity="0.8" />
+          <polygon points="630,545 650,545 668,710 612,710" fill="#FACC15" opacity="0.9" />
+          <!-- Guardrails -->
+          <line x1="560" y1="385" x2="90" y2="720" stroke="#CBD5E1" stroke-width="6" />
+          <line x1="720" y1="385" x2="1190" y2="720" stroke="#CBD5E1" stroke-width="6" />
+          <!-- Overhead Branch Gantry -->
+          <rect x="290" y="190" width="22" height="225" fill="#334155" />
+          <rect x="968" y="190" width="22" height="225" fill="#334155" />
+          <rect x="280" y="175" width="720" height="62" rx="6" fill="#0F172A" stroke="#F59E0B" stroke-width="4" />
+          <text x="455" y="213" text-anchor="middle" fill="#FDE68A" font-size="22" font-weight="900">← NORTH</text>
+          <text x="640" y="213" text-anchor="middle" fill="#64748B" font-size="20" font-weight="800">|</text>
+          <text x="825" y="213" text-anchor="middle" fill="#FDE68A" font-size="22" font-weight="900">SOUTH →</text>
+          <!-- Stylized getaway car rear silhouette -->
+          <g transform="translate(530,545)">
+            <rect x="0" y="34" width="220" height="58" rx="14" fill="#0F172A" />
+            <polygon points="28,34 62,0 158,0 192,34" fill="#1E293B" />
+            <rect x="14" y="48" width="44" height="12" rx="4" fill="#EF4444" />
+            <rect x="162" y="48" width="44" height="12" rx="4" fill="#EF4444" />
+            <rect x="76" y="74" width="68" height="14" rx="4" fill="#FACC15" opacity="0.85" />
+          </g>
+        </svg>
 
-        <!-- Greybox Overhead Island Map SVG -->
-        <div class="rounded-xl border overflow-hidden p-2 sm:p-3" style="background:#0F172A;border-color:#374151;">
-          <svg viewBox="0 0 820 280" class="w-full h-auto block" role="img" aria-label="Color-coded greybox island schematic showing Primer Arena, Green Vehicle Staging Zone, branching North and South Getaway routes, and Gold Extraction Point">
-            <!-- Base grid -->
-            <rect x="0" y="0" width="820" height="280" fill="#1E293B" rx="8" />
-
-            <!-- Neutral Primer Arena -->
-            <rect x="20" y="55" width="180" height="170" rx="8" fill="#6B7280" stroke="#9CA3AF" stroke-width="2" />
-            <text x="110" y="42" text-anchor="middle" fill="#F9FAFB" font-size="13" font-weight="bold">PRIMER ARENA</text>
-            <!-- Cover blocks -->
-            <rect x="52" y="88" width="28" height="40" fill="#374151" rx="3" />
-            <rect x="135" y="150" width="32" height="32" fill="#374151" rx="3" />
-            <!-- Amber Gate/Switch -->
-            <rect x="192" y="118" width="14" height="44" fill="#F59E0B" rx="2" />
-            <!-- Cyan/Gold Objective -->
-            <circle cx="110" cy="140" r="22" fill="#06B6D4" fill-opacity="0.35" stroke="#06B6D4" stroke-width="3" />
-            <circle cx="110" cy="140" r="9" fill="#FACC15" />
-            <text x="110" y="246" text-anchor="middle" fill="#FDE68A" font-size="12">Amber Gate + Core</text>
-
-            <!-- Green Vehicle Transition Zone -->
-            <rect x="220" y="75" width="120" height="130" rx="8" fill="#22C55E" fill-opacity="0.28" stroke="#22C55E" stroke-width="3" />
-            <text x="280" y="62" text-anchor="middle" fill="#86EFAC" font-size="13" font-weight="bold">GREEN ZONE</text>
-            <rect x="242" y="98" width="26" height="14" rx="3" fill="#FACC15" />
-            <rect x="242" y="122" width="26" height="14" rx="3" fill="#FACC15" />
-            <rect x="286" y="148" width="26" height="14" rx="3" fill="#06B6D4" />
-            <rect x="286" y="172" width="26" height="14" rx="3" fill="#06B6D4" />
-            <text x="280" y="226" text-anchor="middle" fill="#BBF7D0" font-size="12">Vehicle Staging</text>
-
-            <!-- Branching Point-to-Point Roads (NO LOOPS) -->
-            <!-- North Express -->
-            <path id="svg-north-road" d="M 340 120 L 405 62 L 620 62 L 680 125" fill="none" stroke="#9CA3AF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M 340 120 L 405 62 L 620 62 L 680 125" fill="none" stroke="#374151" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
-            <text x="512" y="36" text-anchor="middle" fill="#E5E7EB" font-size="13" font-weight="bold">NORTH EXPRESS (One-Way →)</text>
-
-            <!-- South Industrial -->
-            <path id="svg-south-road" d="M 340 162 L 405 218 L 620 218 L 680 155" fill="none" stroke="#9CA3AF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M 340 162 L 405 218 L 620 218 L 680 155" fill="none" stroke="#374151" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
-            <text x="512" y="254" text-anchor="middle" fill="#E5E7EB" font-size="13" font-weight="bold">SOUTH INDUSTRIAL (One-Way →)</text>
-
-            <!-- Amber hazard / boost markers -->
-            <rect x="498" y="211" width="28" height="14" fill="#F59E0B" rx="3" />
-            <polygon points="502,55 524,62 502,69" fill="#F59E0B" />
-
-            <!-- Gold Extraction Zone -->
-            <rect x="680" y="88" width="118" height="104" rx="10" fill="#FACC15" fill-opacity="0.28" stroke="#FACC15" stroke-width="3" />
-            <text x="739" y="135" text-anchor="middle" fill="#FEF08A" font-size="13" font-weight="bold">GOLD</text>
-            <text x="739" y="153" text-anchor="middle" fill="#FEF08A" font-size="13" font-weight="bold">EXTRACTION</text>
-            <text x="739" y="212" text-anchor="middle" fill="#FDE68A" font-size="12">Linear End</text>
-
-            <!-- Live Animated Unit Dots -->
-            <circle id="unit-enf-1" cx="95" cy="112" r="7" fill="#06B6D4" stroke="#F9FAFB" stroke-width="2" />
-            <circle id="unit-rat-1" cx="150" cy="168" r="7" fill="#FACC15" stroke="#111827" stroke-width="2" />
-            <circle id="unit-rat-2" cx="255" cy="105" r="6" fill="#FACC15" stroke="#111827" stroke-width="1.5" />
-          </svg>
-        </div>
-
-        <!-- Discrete Command Panel (matches ta_ui_controller.ShowOverheadCommandOverlay) -->
-        <div class="rounded-xl border p-3.5 space-y-2.5" style="background:#111827;border-color:#22C55E;">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="font-bold" style="color:#4ADE80;">BROADCAST TACTICAL CALLOUT</span>
-            <span style="color:#9CA3AF;">Updates live HUD for your faction</span>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-            <button type="button" data-cmd="Focus Primer Objective now!" class="cmd-btn px-3 py-2 rounded-lg text-xs font-bold cursor-pointer" style="background:#1F2937;color:#F9FAFB;border:1px solid #06B6D4;">Focus Primer Objective</button>
-            <button type="button" data-cmd="Stage at Green Vehicle Zone." class="cmd-btn px-3 py-2 rounded-lg text-xs font-bold cursor-pointer" style="background:#1F2937;color:#86EFAC;border:1px solid #22C55E;">Stage Green Zone</button>
-            <button type="button" data-cmd="Move via NORTH EXPRESS branch." data-cmd-branch="NORTH EXPRESS" class="cmd-btn px-3 py-2 rounded-lg text-xs font-bold cursor-pointer" style="background:#1F2937;color:#FDE68A;border:1px solid #F59E0B;">Push North Express</button>
-            <button type="button" data-cmd="Move via SOUTH INDUSTRIAL branch." data-cmd-branch="SOUTH INDUSTRIAL" class="cmd-btn px-3 py-2 rounded-lg text-xs font-bold cursor-pointer" style="background:#1F2937;color:#FDE68A;border:1px solid #F59E0B;">Push South Industrial</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 4: LINEAR GETAWAY HUD -->
-      <section id="panel-getaway" class="tab-panel hidden p-4 sm:p-6 space-y-4">
-        <div class="rounded-xl border p-4 sm:p-5 space-y-4" style="background:linear-gradient(180deg,#111827 0%,#0F172A 100%);border-color:#374151;">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wider" style="color:#22C55E;">Phase 4 · Point-to-Point Pursuit (No Laps)</div>
-              <h2 class="text-base sm:text-lg font-bold mt-0.5" id="getaway-headline">Intercept Rats before Outer Dock Extraction</h2>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" data-gt-branch="NORTH EXPRESS" class="gt-branch-btn px-2.5 py-1 rounded text-xs font-bold border cursor-pointer">North</button>
-              <button type="button" data-gt-branch="SOUTH INDUSTRIAL" class="gt-branch-btn px-2.5 py-1 rounded text-xs font-bold border cursor-pointer">South</button>
-            </div>
-          </div>
-
-          <!-- Linear Route Progress Strip -->
-          <div class="rounded-lg border p-3 sm:p-4 space-y-3" style="background:#1F2937;border-color:#374151;">
-            <div class="flex items-center justify-between text-xs font-semibold">
-              <span style="color:#86EFAC;">GREEN STAGE</span>
-              <span id="gt-active-label" style="color:#F59E0B;">NORTH EXPRESS ACTIVE</span>
-              <span style="color:#FACC15;">EXTRACTION</span>
-            </div>
-            <div class="relative w-full h-3 rounded-full overflow-hidden" style="background:#111827;">
+        <!-- Sleek Single-Line Linear Progress Tracker (NO LAPS) -->
+        <div class="absolute top-3 left-0 right-0 flex flex-col items-center gap-1.5 px-3">
+          <div class="ta-pill ta-skew px-4 py-2 rounded-full flex items-center gap-3 w-full max-w-md text-xs font-extrabold">
+            <span class="ta-unskew shrink-0" style="color:#22C55E;">STAGE</span>
+            <div class="relative flex-1 h-2 rounded-full" style="background:rgba(148,163,184,0.35);">
               <div class="h-full rounded-full" style="width:62%;background:linear-gradient(90deg,#22C55E,#F59E0B,#FACC15);"></div>
+              <span class="w-3.5 h-3.5 rounded-full border-2 border-white absolute top-1/2 -translate-y-1/2 -translate-x-1/2" style="left:46%;background:#06B6D4;" title="Enforcers"></span>
+              <span class="w-3.5 h-3.5 rounded-full border-2 border-slate-900 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" style="left:62%;background:#FACC15;" title="Rats"></span>
             </div>
-            <div class="flex items-center justify-between text-xs" style="color:#9CA3AF;">
-              <span>0m (Launched)</span>
-              <span>One-way corridor · 160m remaining</span>
-              <span>420m (End)</span>
-            </div>
+            <span class="ta-unskew shrink-0" style="color:#FACC15;">END</span>
           </div>
+          <div class="flex items-center gap-2 text-xs font-bold">
+            <span id="gt-role-pill" class="ta-pill px-2.5 py-0.5 rounded-full">INTERCEPT · 03:12</span>
+            <button type="button" id="btn-gt-branch" class="ta-pill px-2.5 py-0.5 rounded-full cursor-pointer">NORTH →</button>
+          </div>
+        </div>
 
-          <!-- Vehicle & Mode Telemetry -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-            <div class="rounded-lg border p-3" style="background:#111827;border-color:#374151;">
-              <div style="color:#9CA3AF;">Camera Policy</div>
-              <div class="font-bold mt-1" style="color:#F9FAFB;">Native 3P Driving</div>
-              <div class="mt-0.5" style="color:#9CA3AF;">FP unsupported in vehicles</div>
+        <!-- Minimal Bottom-Right Speed & Vehicle HP -->
+        <div class="absolute bottom-3 right-3">
+          <div class="ta-pill ta-skew px-3.5 py-2 rounded-xl flex flex-col items-end gap-1">
+            <div class="ta-unskew flex items-baseline gap-1 font-mono font-black">
+              <span class="text-xl leading-none tabular-nums">78</span>
+              <span class="text-xs ta-muted opacity-80">MPH</span>
             </div>
-            <div class="rounded-lg border p-3" style="background:#111827;border-color:#374151;">
-              <div style="color:#9CA3AF;">Active Vehicle Status</div>
-              <div class="font-bold mt-1" style="color:#22C55E;">NOMINAL · 88% HP</div>
-              <div class="mt-0.5" style="color:#9CA3AF;">Native Fortnite physics</div>
-            </div>
-            <div class="rounded-lg border p-3" style="background:#111827;border-color:#374151;">
-              <div style="color:#9CA3AF;">Standalone Mode Ready</div>
-              <div class="font-bold mt-1" style="color:#06B6D4;">SAME CONTRACT</div>
-              <div class="mt-0.5" style="color:#9CA3AF;">Skips Primer cleanly</div>
+            <div class="w-24 h-1.5 rounded-full overflow-hidden" style="background:rgba(148,163,184,0.3);">
+              <div class="h-full rounded-full" style="width:88%;background:#22C55E;"></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 5: RESULTS SCREEN -->
-      <section id="panel-results" class="tab-panel hidden p-4 sm:p-6">
-        <div class="max-w-xl mx-auto rounded-xl border overflow-hidden" style="background:#111827;border-color:#FACC15;">
-          <div class="h-1.5 w-full" style="background:#FACC15;"></div>
-          <div class="p-5 text-center space-y-4">
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wider" style="color:#FACC15;">Phase 5 · Match Complete</div>
-              <h2 id="res-winner" class="text-2xl font-extrabold mt-1" style="color:#F9FAFB;">RATS WIN THE ROUND</h2>
-              <p class="text-xs mt-1" style="color:#9CA3AF;">Scenario: Relay Vault Breakout · Route: <span id="res-branch">NORTH EXPRESS</span></p>
-            </div>
+      <!-- SCREEN 5: RESULTS (Punchy Celebration Splash) -->
+      <section id="screen-results" class="ta-screen hidden absolute inset-0">
+        <!-- Heroic Sky & Spotlight Horizon -->
+        <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" class="absolute inset-0 w-full h-full">
+          <defs>
+            <linearGradient id="resSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0F172A" />
+              <stop offset="55%" stop-color="#1E3A8A" />
+              <stop offset="100%" stop-color="#06B6D4" />
+            </linearGradient>
+          </defs>
+          <rect width="1280" height="720" fill="url(#resSky)" />
+          <!-- Diagonal celebration beams -->
+          <polygon points="180,720 420,0 590,0 380,720" fill="#FACC15" opacity="0.14" />
+          <polygon points="740,720 890,0 1070,0 920,720" fill="#06B6D4" opacity="0.16" />
+          <rect y="585" width="1280" height="135" fill="#0F172A" opacity="0.65" />
+        </svg>
 
-            <div class="grid grid-cols-2 gap-3 text-left">
-              <div class="rounded-lg border p-3" style="background:#1F2937;border-color:#06B6D4;">
-                <div class="text-xs font-bold" style="color:#06B6D4;">ENFORCERS</div>
-                <div class="text-2xl font-mono font-bold tabular-nums mt-1">250</div>
-                <div class="text-xs mt-1" style="color:#9CA3AF;">Won Tactical Primer</div>
-              </div>
-              <div class="rounded-lg border p-3" style="background:#1F2937;border-color:#FACC15;">
-                <div class="text-xs font-bold" style="color:#FACC15;">RATS</div>
-                <div class="text-2xl font-mono font-bold tabular-nums mt-1">500</div>
-                <div class="text-xs mt-1" style="color:#9CA3AF;">Extracted Point-to-Point</div>
+        <div class="absolute inset-0 flex flex-col items-center justify-center px-4 text-center gap-5">
+          <div>
+            <div id="res-kicker" class="text-xs font-extrabold uppercase tracking-widest" style="color:#FACC15;">ROUND COMPLETE</div>
+            <h2 id="res-banner" class="ta-skew text-4xl sm:text-6xl font-black tracking-tight text-white drop-shadow-lg mt-1">
+              <span class="ta-unskew">RATS WIN</span>
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-4 sm:gap-8">
+            <div class="ta-pill ta-skew px-6 py-3 rounded-xl min-w-[120px]">
+              <div class="ta-unskew flex flex-col items-center">
+                <span class="text-xs font-extrabold" style="color:#06B6D4;">ENF</span>
+                <span class="text-3xl font-mono font-black tabular-nums mt-0.5">250</span>
+                <span class="ta-muted text-xs opacity-75">PRIMER</span>
               </div>
             </div>
-
-            <div class="rounded-lg border p-3 text-xs flex flex-wrap items-center justify-between gap-2" style="background:#0F172A;border-color:#374151;">
-              <span style="color:#9CA3AF;">Clean reset checks: Cameras · UI · Vehicles · NPCs</span>
-              <span class="font-mono font-bold" style="color:#22C55E;">NEXT: Dockyard Signal Heist (30s)</span>
+            <div class="ta-pill ta-skew px-6 py-3 rounded-xl min-w-[120px]">
+              <div class="ta-unskew flex flex-col items-center">
+                <span class="text-xs font-extrabold" style="color:#FACC15;">RAT</span>
+                <span class="text-3xl font-mono font-black tabular-nums mt-0.5">500</span>
+                <span class="ta-muted text-xs opacity-75">EXTRACTED</span>
+              </div>
             </div>
           </div>
         </div>
+
+        <!-- Slim Bottom Next-Round Bar -->
+        <div class="absolute bottom-4 left-0 right-0 flex justify-center px-4">
+          <div class="ta-pill ta-skew px-4 py-2 rounded-full flex items-center gap-3 text-xs font-extrabold">
+            <span class="ta-unskew">NEXT · DOCKYARD</span>
+            <span class="ta-unskew font-mono tabular-nums" style="color:#22C55E;">0:12</span>
+          </div>
+        </div>
       </section>
+
     </main>
 
-    <!-- Greybox Color Legend Footer -->
-    <footer class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
-      <span class="font-bold text-[var(--foreground)]">Greybox Legend:</span>
-      <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-3 h-3 rounded-sm inline-block" style="background:#6B7280;"></span>Neutral Structures</span>
-      <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-3 h-3 rounded-sm inline-block" style="background:#F59E0B;"></span>Amber Interactables</span>
-      <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-3 h-3 rounded-sm inline-block" style="background:#06B6D4;"></span>Cyan Objective / Enforcers</span>
-      <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-3 h-3 rounded-sm inline-block" style="background:#FACC15;"></span>Gold Objective / Rats</span>
-      <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-3 h-3 rounded-sm inline-block" style="background:#22C55E;"></span>Green Vehicle Zone</span>
+    <!-- Single-Line Direction Summary -->
+    <footer class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <span id="style-caption" class="text-[var(--foreground)] font-medium">
+        <strong>A · Fortnite Arcade:</strong> Slanted badges, punchy condensed type, and bright cyan/gold energy familiar to Fortnite players.
+      </span>
+      <span class="text-[var(--muted-foreground)] shrink-0">Greybox colors stay identical across all styles.</span>
     </footer>
   </div>
 
   <script>
     (function () {
       const state = {
+        style: 'arcade',
         tab: 'planning',
-        faction: 'ENFORCERS',
-        squad: 'ALPHA',
-        branch: 'NORTH EXPRESS',
+        faction: 'ENF',
+        squad: 'A',
+        branch: 'NORTH',
         ready: false,
-        capturePct: 45,
-        calloutEnf: 'Hold the Primer sector.',
-        calloutRat: 'Capture Relay Core.'
+        capPct: 45,
+        pingLabel: 'OBJ',
+        pingX: 220,
+        pingY: 360
       };
 
-      const phaseMeta = {
-        planning: { badge: 'PLANNING', timer: '00:45', enf: 0, rat: 0 },
-        primer: { badge: 'TACTICAL PRIMER', timer: '02:54', enf: 0, rat: 0 },
-        command: { badge: 'OVERHEAD COMMAND', timer: '02:38', enf: 0, rat: 0 },
-        getaway: { badge: 'LINEAR GETAWAY', timer: '03:12', enf: 250, rat: 0 },
-        results: { badge: 'RESULTS', timer: '00:30', enf: 250, rat: 500 }
+      const styleCaptions = {
+        arcade: '<strong>A · Fortnite Arcade:</strong> Slanted badges, punchy condensed type, and bright cyan/gold energy familiar to Fortnite players.',
+        heist: '<strong>B · Clean Heist:</strong> Razor-sharp frosted pills, crisp negative space, and modern thriller contrast with zero slant.',
+        minimal: '<strong>C · Ultra-Minimal:</strong> Translucent bare numerals and floating waypoints so ~90% of the screen stays pure gameplay.'
       };
 
-      function syncAll() {
-        const isEnf = state.faction === 'ENFORCERS';
+      function sync() {
+        const isEnf = state.faction === 'ENF';
         const accent = isEnf ? '#06B6D4' : '#FACC15';
-        const meta = phaseMeta[state.tab];
+        const accentText = isEnf ? '#082F49' : '#422006';
 
-        // Global faction switch buttons
-        const btnEnf = document.getElementById('btn-faction-enforcers');
-        const btnRat = document.getElementById('btn-faction-rats');
+        // Viewport style class
+        const vp = document.getElementById('viewport');
+        vp.classList.remove('style-arcade', 'style-heist', 'style-minimal');
+        vp.classList.add('style-' + state.style);
+        document.getElementById('style-caption').innerHTML = styleCaptions[state.style];
+
+        // Style switcher buttons
+        document.querySelectorAll('.style-btn').forEach(btn => {
+          const active = btn.dataset.style === state.style;
+          btn.style.background = active ? 'var(--foreground)' : 'transparent';
+          btn.style.color = active ? 'var(--background)' : 'var(--foreground)';
+          btn.style.borderColor = active ? 'var(--foreground)' : 'var(--border)';
+        });
+
+        // Faction buttons
+        const btnEnf = document.getElementById('btn-enf');
+        const btnRat = document.getElementById('btn-rat');
         btnEnf.style.background = isEnf ? '#06B6D4' : 'transparent';
         btnEnf.style.color = isEnf ? '#082F49' : 'var(--foreground)';
         btnEnf.style.borderColor = isEnf ? '#22D3EE' : 'var(--border)';
@@ -400,131 +557,119 @@
         btnRat.style.color = !isEnf ? '#422006' : 'var(--foreground)';
         btnRat.style.borderColor = !isEnf ? '#FDE047' : 'var(--border)';
 
-        // Tabs
+        // Tabs & screens
         document.querySelectorAll('.tab-btn').forEach(btn => {
           const active = btn.dataset.tab === state.tab;
-          btn.style.background = active ? accent : 'var(--card)';
-          btn.style.color = active ? (isEnf ? '#082F49' : '#422006') : 'var(--foreground)';
+          btn.style.background = active ? accent : 'transparent';
+          btn.style.color = active ? accentText : 'var(--foreground)';
           btn.style.borderColor = active ? accent : 'var(--border)';
           btn.setAttribute('aria-selected', active ? 'true' : 'false');
         });
-        document.querySelectorAll('.tab-panel').forEach(panel => {
-          panel.classList.toggle('hidden', panel.id !== 'panel-' + state.tab);
+        document.querySelectorAll('.ta-screen').forEach(scr => {
+          scr.classList.toggle('hidden', scr.id !== 'screen-' + state.tab);
         });
 
-        // Persistent HUD bar
-        document.getElementById('hud-accent-strip').style.background = accent;
-        document.getElementById('hud-phase-badge').textContent = meta.badge;
-        document.getElementById('hud-timer').textContent = meta.timer;
-        document.getElementById('score-enf').textContent = String(meta.enf);
-        document.getElementById('score-rat').textContent = String(meta.rat);
-        document.getElementById('hud-player-meta').textContent =
-          `${state.faction} · SQUAD ${state.squad} · ROUTE: ${state.branch}`;
-        const calloutEl = document.getElementById('hud-live-callout');
-        calloutEl.textContent = 'CMD: ' + (isEnf ? state.calloutEnf : state.calloutRat);
-        calloutEl.style.color = isEnf ? '#22D3EE' : '#FDE047';
+        // Planning split cards
+        const planEnf = document.getElementById('plan-pick-enf');
+        const planRat = document.getElementById('plan-pick-rat');
+        planEnf.style.background = isEnf ? 'rgba(6,182,212,0.32)' : 'rgba(6,182,212,0.10)';
+        planEnf.style.borderColor = isEnf ? '#06B6D4' : 'rgba(6,182,212,0.38)';
+        planRat.style.background = !isEnf ? 'rgba(250,204,21,0.30)' : 'rgba(250,204,21,0.10)';
+        planRat.style.borderColor = !isEnf ? '#FACC15' : 'rgba(250,204,21,0.38)';
 
-        // Planning Board cards
-        document.getElementById('plan-enf').style.borderColor = isEnf ? '#06B6D4' : '#374151';
-        document.getElementById('plan-rat').style.borderColor = !isEnf ? '#FACC15' : '#374151';
+        // Squad & Branch pills
         document.querySelectorAll('.squad-btn').forEach(btn => {
           const active = btn.dataset.squad === state.squad;
-          btn.style.background = active ? accent : '#1F2937';
-          btn.style.color = active ? (isEnf ? '#082F49' : '#422006') : '#E5E7EB';
-          btn.style.borderColor = active ? accent : '#4B5563';
+          btn.style.background = active ? accent : 'transparent';
+          btn.style.color = active ? accentText : 'inherit';
         });
         document.querySelectorAll('.branch-btn').forEach(btn => {
           const active = btn.dataset.branch === state.branch;
-          btn.style.background = '#1F2937';
-          btn.style.color = '#F9FAFB';
-          btn.style.borderColor = active ? '#F59E0B' : '#374151';
+          btn.style.background = active ? '#F59E0B' : 'transparent';
+          btn.style.color = active ? '#1C1917' : 'inherit';
         });
-        const readyPill = document.getElementById('plan-ready-pill');
-        readyPill.textContent = state.ready ? 'READY LOCKED' : 'WAITING';
-        readyPill.style.color = state.ready ? '#4ADE80' : '#F59E0B';
-        readyPill.style.borderColor = state.ready ? '#22C55E' : '#F59E0B';
+        document.getElementById('ready-label').textContent = state.ready ? 'LOCKED ✓' : 'READY';
 
-        // Primer HUD
-        document.getElementById('primer-obj-label').textContent = isEnf
-          ? 'Defend Relay Core — Hold Sector'
-          : 'Capture Relay Core — Hack & Advance';
-        document.getElementById('primer-pct').textContent = state.capturePct + '%';
-        document.getElementById('primer-bar').style.width = state.capturePct + '%';
+        // Primer diamond capture
+        document.getElementById('primer-bar').style.width = state.capPct + '%';
+        document.getElementById('primer-pct-diamond').textContent = String(state.capPct);
 
-        // Overhead SVG branch highlight
-        const northRoad = document.getElementById('svg-north-road');
-        const southRoad = document.getElementById('svg-south-road');
-        northRoad.setAttribute('stroke', state.branch === 'NORTH EXPRESS' ? '#F59E0B' : '#6B7280');
-        southRoad.setAttribute('stroke', state.branch === 'SOUTH INDUSTRIAL' ? '#F59E0B' : '#6B7280');
+        // Overhead ping ring + branch highlight
+        document.getElementById('cmd-ping-ring').setAttribute('cx', String(state.pingX));
+        document.getElementById('cmd-ping-ring').setAttribute('cy', String(state.pingY));
+        document.getElementById('cmd-ping-dot').setAttribute('cx', String(state.pingX));
+        document.getElementById('cmd-ping-dot').setAttribute('cy', String(state.pingY));
+        document.getElementById('cmd-toast-text').textContent = 'PING: ' + state.pingLabel;
+        document.getElementById('map-north-line').setAttribute('stroke', state.branch === 'NORTH' ? '#F59E0B' : '#E2E8F0');
+        document.getElementById('map-north-line').setAttribute('opacity', state.branch === 'NORTH' ? '0.95' : '0.45');
+        document.getElementById('map-south-line').setAttribute('stroke', state.branch === 'SOUTH' ? '#F59E0B' : '#E2E8F0');
+        document.getElementById('map-south-line').setAttribute('opacity', state.branch === 'SOUTH' ? '0.95' : '0.45');
 
-        // Getaway HUD
-        document.getElementById('getaway-headline').textContent = isEnf
-          ? 'Intercept Rats before Outer Dock Extraction'
-          : 'Escape to Outer Dock Extraction (One-Way Corridor)';
-        document.getElementById('gt-active-label').textContent = state.branch + ' ACTIVE';
-        document.querySelectorAll('.gt-branch-btn').forEach(btn => {
-          const active = btn.dataset.gtBranch === state.branch;
-          btn.style.background = active ? '#F59E0B' : '#1F2937';
-          btn.style.color = active ? '#1C1917' : '#E5E7EB';
-          btn.style.borderColor = active ? '#FBBF24' : '#4B5563';
-        });
+        // Getaway role pill & branch
+        document.getElementById('gt-role-pill').textContent = (isEnf ? 'INTERCEPT' : 'ESCAPE') + ' · 03:12';
+        document.getElementById('btn-gt-branch').textContent = state.branch + ' →';
 
-        // Results
-        document.getElementById('res-branch').textContent = state.branch;
-        document.getElementById('res-winner').textContent =
-          isEnf ? 'DEFEAT — RATS EXTRACTED' : 'VICTORY — RATS EXTRACTED';
+        // Results banner
+        document.getElementById('res-banner').querySelector('span').textContent = isEnf ? 'DEFEAT' : 'RATS WIN';
+        document.getElementById('res-kicker').style.color = isEnf ? '#06B6D4' : '#FACC15';
       }
 
-      document.getElementById('btn-faction-enforcers').addEventListener('click', () => { state.faction = 'ENFORCERS'; syncAll(); });
-      document.getElementById('btn-faction-rats').addEventListener('click', () => { state.faction = 'RATS'; syncAll(); });
-      document.getElementById('plan-enf').addEventListener('click', () => { state.faction = 'ENFORCERS'; syncAll(); });
-      document.getElementById('plan-rat').addEventListener('click', () => { state.faction = 'RATS'; syncAll(); });
-
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => { state.tab = btn.dataset.tab; syncAll(); });
+      document.querySelectorAll('.style-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.style = btn.dataset.style; sync(); });
       });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.tab = btn.dataset.tab; sync(); });
+      });
+      document.getElementById('btn-enf').addEventListener('click', () => { state.faction = 'ENF'; sync(); });
+      document.getElementById('btn-rat').addEventListener('click', () => { state.faction = 'RAT'; sync(); });
+      document.getElementById('plan-pick-enf').addEventListener('click', () => { state.faction = 'ENF'; sync(); });
+      document.getElementById('plan-pick-rat').addEventListener('click', () => { state.faction = 'RAT'; sync(); });
+
       document.querySelectorAll('.squad-btn').forEach(btn => {
-        btn.addEventListener('click', () => { state.squad = btn.dataset.squad; syncAll(); });
+        btn.addEventListener('click', () => { state.squad = btn.dataset.squad; sync(); });
       });
       document.querySelectorAll('.branch-btn').forEach(btn => {
-        btn.addEventListener('click', () => { state.branch = btn.dataset.branch; syncAll(); });
+        btn.addEventListener('click', () => { state.branch = btn.dataset.branch; sync(); });
       });
-      document.querySelectorAll('.gt-branch-btn').forEach(btn => {
-        btn.addEventListener('click', () => { state.branch = btn.dataset.gtBranch; syncAll(); });
-      });
+      document.getElementById('btn-ready').addEventListener('click', () => { state.ready = !state.ready; sync(); });
 
-      document.getElementById('btn-ready').addEventListener('click', () => { state.ready = !state.ready; syncAll(); });
-      document.getElementById('btn-sim-cap').addEventListener('click', () => {
-        state.capturePct = Math.min(100, state.capturePct + 20);
-        syncAll();
+      document.getElementById('btn-cap-obj').addEventListener('click', () => {
+        state.capPct = state.capPct >= 100 ? 0 : Math.min(100, state.capPct + 20);
+        sync();
       });
-      document.getElementById('btn-reset-cap').addEventListener('click', () => {
-        state.capturePct = 45;
-        syncAll();
-      });
+      document.getElementById('btn-jump-cmd').addEventListener('click', () => { state.tab = 'command'; sync(); });
+      document.getElementById('btn-cmd-exit').addEventListener('click', () => { state.tab = 'primer'; sync(); });
 
-      document.querySelectorAll('.cmd-btn').forEach(btn => {
+      document.querySelectorAll('.ping-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (btn.dataset.cmdBranch) state.branch = btn.dataset.cmdBranch;
-          if (state.faction === 'ENFORCERS') state.calloutEnf = btn.dataset.cmd;
-          else state.calloutRat = btn.dataset.cmd;
-          syncAll();
+          state.pingLabel = btn.dataset.ping;
+          state.pingX = Number(btn.dataset.x);
+          state.pingY = Number(btn.dataset.y);
+          if (btn.dataset.ping === 'NORTH' || btn.dataset.ping === 'SOUTH') {
+            state.branch = btn.dataset.ping;
+          }
+          sync();
         });
       });
 
-      // Gentle live movement hint on Overhead Command SVG
-      let tick = 0;
-      setInterval(() => {
-        tick += 1;
-        const dx = Math.sin(tick * 0.25) * 8;
-        const dy = Math.cos(tick * 0.2) * 5;
-        const u1 = document.getElementById('unit-enf-1');
-        const u2 = document.getElementById('unit-rat-1');
-        if (u1) { u1.setAttribute('cx', String(95 + dx)); u1.setAttribute('cy', String(112 + dy)); }
-        if (u2) { u2.setAttribute('cx', String(150 - dx)); u2.setAttribute('cy', String(168 - dy)); }
-      }, 220);
+      document.getElementById('btn-gt-branch').addEventListener('click', () => {
+        state.branch = state.branch === 'NORTH' ? 'SOUTH' : 'NORTH';
+        sync();
+      });
 
-      syncAll();
+      // Live unit motion in Overhead view
+      let t = 0;
+      setInterval(() => {
+        t += 1;
+        const u1 = document.getElementById('cmd-u1');
+        const u2 = document.getElementById('cmd-u2');
+        const u3 = document.getElementById('cmd-u3');
+        if (u1) { u1.setAttribute('cx', String(190 + Math.sin(t * 0.16) * 20)); u1.setAttribute('cy', String(315 + Math.cos(t * 0.12) * 14)); }
+        if (u2) { u2.setAttribute('cx', String(270 - Math.sin(t * 0.18) * 18)); u2.setAttribute('cy', String(390 + Math.sin(t * 0.14) * 16)); }
+        if (u3) { u3.setAttribute('cx', String(465 + Math.cos(t * 0.12) * 12)); }
+      }, 120);
+
+      sync();
     })();
   </script>
 </body>
