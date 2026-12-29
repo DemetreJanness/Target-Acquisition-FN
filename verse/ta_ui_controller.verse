@@ -126,7 +126,7 @@ ta_ui_controller<public> := class:
         if (CalloutText := HudCalloutTextByPlayer[Player]):
             CalloutText.SetText(StringToMessage(BuildFactionCallout(Snapshot, State)))
 
-    # Interactive Planning Board (ui_input_mode.All).
+    # Interactive Planning Board (ui_input_mode.All) — asymmetric by faction.
     ShowPlanningBoard<public>(Player : player, Snapshot : match_snapshot, State : player_match_state) : void =
         ClearOverlay(Player)
         if (PlayerUI := GetPlayerUI[Player]):
@@ -135,9 +135,11 @@ ta_ui_controller<public> := class:
             AlphaButton := button_loud{DefaultText := StringToMessage("SQUAD ALPHA")}
             BravoButton := button_loud{DefaultText := StringToMessage("SQUAD BRAVO")}
             CharlieButton := button_loud{DefaultText := StringToMessage("SQUAD CHARLIE")}
-            NorthButton := button_loud{DefaultText := StringToMessage("RECON: NORTH EXPRESS")}
-            SouthButton := button_loud{DefaultText := StringToMessage("RECON: SOUTH INDUSTRIAL")}
-            ReadyButton := button_loud{DefaultText := StringToMessage("LOCK IN & READY")}
+            NorthPlanLabel := if (State.Faction = faction_id.Enforcers) then "ENTRY: NORTH BREACH" else "EXFIL BAY: WEST DOCK"
+            SouthPlanLabel := if (State.Faction = faction_id.Enforcers) then "ENTRY: SOUTH PERIMETER" else "EXFIL BAY: EAST ALLEY"
+            NorthButton := button_loud{DefaultText := StringToMessage(NorthPlanLabel)}
+            SouthButton := button_loud{DefaultText := StringToMessage(SouthPlanLabel)}
+            ReadyButton := button_loud{DefaultText := StringToMessage("LOCK DEPLOYMENT")}
 
             EnforcersButton.OnClick().Subscribe(OnPickEnforcersClick)
             RatsButton.OnClick().Subscribe(OnPickRatsClick)
@@ -148,6 +150,7 @@ ta_ui_controller<public> := class:
             SouthButton.OnClick().Subscribe(OnPickSouthClick)
             ReadyButton.OnClick().Subscribe(OnReadyClick)
 
+            RoleSubtitle := if (State.Faction = faction_id.Enforcers) then "PERIMETER ENTRY" else "STASHED CAR BAY"
             PanelContent := stack_box:
                 Orientation := orientation.Vertical
                 Slots := array:
@@ -155,14 +158,14 @@ ta_ui_controller<public> := class:
                         HorizontalAlignment := horizontal_alignment.Center
                         Padding := margin{Bottom := 6.0}
                         Widget := text_block:
-                            DefaultText := StringToMessage("PLANNING BOARD — {Snapshot.ScenarioName}")
+                            DefaultText := StringToMessage("PRE-OP BRIEFING — {Snapshot.ScenarioName}")
                             DefaultTextColor := ta_theme.TextPrimary()
                             DefaultTextSize := 22.0
                     stack_box_slot:
                         HorizontalAlignment := horizontal_alignment.Center
                         Padding := margin{Bottom := 12.0}
                         Widget := text_block:
-                            DefaultText := StringToMessage("Current: {FactionToLabel(State.Faction)} | {SquadToLabel(State.Squad)} | Route: {BranchToLabel(State.PreferredBranch)}")
+                            DefaultText := StringToMessage("{FactionToLabel(State.Faction)} | {SquadToLabel(State.Squad)} | {RoleSubtitle}: {StagingPlanLabel(State.Faction, State.PreferredBranch)}")
                             DefaultTextColor := ta_theme.TextMuted()
                             DefaultTextSize := 14.0
                     stack_box_slot:
@@ -209,21 +212,28 @@ ta_ui_controller<public> := class:
             PlayerUI.AddWidget(Modal, player_ui_slot{InputMode := ui_input_mode.All})
             if (set OverlayCanvasByPlayer[Player] = option{Modal}) {}
 
-    # Interactive Overhead Command Overlay — discrete tactical buttons over live camera.
+    # Interactive 90° Top-Down Command Overlay — faction-specific discrete orders over live camera.
     ShowOverheadCommandOverlay<public>(Player : player, Snapshot : match_snapshot, State : player_match_state) : void =
         ClearOverlay(Player)
         if (PlayerUI := GetPlayerUI[Player]):
-            FocusObjButton := button_loud{DefaultText := StringToMessage("FOCUS PRIMER OBJECTIVE")}
-            StageGreenButton := button_loud{DefaultText := StringToMessage("STAGE GREEN VEHICLE ZONE")}
-            PushNorthButton := button_loud{DefaultText := StringToMessage("CALL NORTH EXPRESS")}
-            PushSouthButton := button_loud{DefaultText := StringToMessage("CALL SOUTH INDUSTRIAL")}
             CloseButton := button_loud{DefaultText := StringToMessage("RETURN TO ON-FOOT VIEW")}
-
-            FocusObjButton.OnClick().Subscribe(OnCmdFocusObjectiveClick)
-            StageGreenButton.OnClick().Subscribe(OnCmdStageGreenClick)
-            PushNorthButton.OnClick().Subscribe(OnCmdPushNorthClick)
-            PushSouthButton.OnClick().Subscribe(OnCmdPushSouthClick)
             CloseButton.OnClick().Subscribe(OnCmdCloseClick)
+
+            BtnA := if (State.Faction = faction_id.Enforcers) then button_loud{DefaultText := StringToMessage("BREACH NORTH ENTRY")} else button_loud{DefaultText := StringToMessage("SECURE VAULT CORE")}
+            BtnB := if (State.Faction = faction_id.Enforcers) then button_loud{DefaultText := StringToMessage("SEAL LOADING DOCK")} else button_loud{DefaultText := StringToMessage("OPEN AMBER SHUTTER")}
+            BtnC := if (State.Faction = faction_id.Enforcers) then button_loud{DefaultText := StringToMessage("CUT OFF AVENUE NORTH")} else button_loud{DefaultText := StringToMessage("BREAK AVENUE NORTH")}
+            BtnD := if (State.Faction = faction_id.Enforcers) then button_loud{DefaultText := StringToMessage("CUT OFF CANAL SOUTH")} else button_loud{DefaultText := StringToMessage("BREAK CANAL SOUTH")}
+
+            if (State.Faction = faction_id.Enforcers):
+                BtnA.OnClick().Subscribe(OnCmdEnfBreachClick)
+                BtnB.OnClick().Subscribe(OnCmdEnfSealDockClick)
+                BtnC.OnClick().Subscribe(OnCmdEnfCutNorthClick)
+                BtnD.OnClick().Subscribe(OnCmdEnfCutSouthClick)
+            else:
+                BtnA.OnClick().Subscribe(OnCmdRatVaultClick)
+                BtnB.OnClick().Subscribe(OnCmdRatShutterClick)
+                BtnC.OnClick().Subscribe(OnCmdRatBreakNorthClick)
+                BtnD.OnClick().Subscribe(OnCmdRatBreakSouthClick)
 
             PanelContent := stack_box:
                 Orientation := orientation.Vertical
@@ -232,14 +242,14 @@ ta_ui_controller<public> := class:
                         HorizontalAlignment := horizontal_alignment.Center
                         Padding := margin{Bottom := 4.0}
                         Widget := text_block:
-                            DefaultText := StringToMessage("OVERHEAD COMMAND — LIVE MATCH (NO PAUSE)")
+                            DefaultText := StringToMessage("90° TOP-DOWN COMMAND — LIVE (NO PAUSE)")
                             DefaultTextColor := ta_theme.GreenTransition()
                             DefaultTextSize := 16.0
                     stack_box_slot:
                         HorizontalAlignment := horizontal_alignment.Center
                         Padding := margin{Bottom := 8.0}
                         Widget := text_block:
-                            DefaultText := StringToMessage("{FactionToLabel(State.Faction)} | Active Route: {BranchToLabel(Snapshot.ActiveBranch)}")
+                            DefaultText := StringToMessage("{FactionToLabel(State.Faction)} | Active Corridor: {BranchToLabel(Snapshot.ActiveBranch)}")
                             DefaultTextColor := ta_theme.TextMuted()
                             DefaultTextSize := 13.0
                     stack_box_slot:
@@ -250,9 +260,9 @@ ta_ui_controller<public> := class:
                             Slots := array:
                                 stack_box_slot:
                                     Padding := margin{Right := 8.0}
-                                    Widget := FocusObjButton
+                                    Widget := BtnA
                                 stack_box_slot:
-                                    Widget := StageGreenButton
+                                    Widget := BtnB
                     stack_box_slot:
                         HorizontalAlignment := horizontal_alignment.Center
                         Padding := margin{Bottom := 8.0}
@@ -261,9 +271,9 @@ ta_ui_controller<public> := class:
                             Slots := array:
                                 stack_box_slot:
                                     Padding := margin{Right := 8.0}
-                                    Widget := PushNorthButton
+                                    Widget := BtnC
                                 stack_box_slot:
-                                    Widget := PushSouthButton
+                                    Widget := BtnD
                     stack_box_slot:
                         HorizontalAlignment := horizontal_alignment.Center
                         Widget := CloseButton
@@ -400,7 +410,8 @@ ta_ui_controller<public> := class:
 
     BuildPlayerStatusLine<private>(Snapshot : match_snapshot, State : player_match_state) : string =
         ModeLabel := if (Snapshot.IsStandaloneGetaway = true) then "STANDALONE GETAWAY" else Snapshot.ScenarioName
-        return "{ModeLabel} | {FactionToLabel(State.Faction)} · {SquadToLabel(State.Squad)} | Route: {BranchToLabel(Snapshot.ActiveBranch)}"
+        RouteOrPlan := if (Snapshot.Phase = match_phase.Planning) then "Plan: {StagingPlanLabel(State.Faction, State.PreferredBranch)}" else "Corridor: {BranchToLabel(Snapshot.ActiveBranch)}"
+        return "{ModeLabel} | {FactionToLabel(State.Faction)} · {SquadToLabel(State.Squad)} | {RouteOrPlan}"
 
     BuildFactionCallout<private>(Snapshot : match_snapshot, State : player_match_state) : string =
         if (State.Faction = faction_id.Enforcers):
@@ -434,19 +445,33 @@ ta_ui_controller<public> := class:
     OnReadyClick<private>(Message : widget_message) : void =
         PlayerReadyEvent.Signal(Message.Player)
 
-    OnCmdFocusObjectiveClick<private>(Message : widget_message) : void =
-        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Focus Primer Objective now!"})
+    OnCmdEnfBreachClick<private>(Message : widget_message) : void =
+        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Stack on North street curb — prepare breach on relay."})
 
-    OnCmdStageGreenClick<private>(Message : widget_message) : void =
-        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Stage at Green Vehicle Zone."})
+    OnCmdEnfSealDockClick<private>(Message : widget_message) : void =
+        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Seal West Loading Dock — block parked Rat sedan."})
 
-    OnCmdPushNorthClick<private>(Message : widget_message) : void =
+    OnCmdEnfCutNorthClick<private>(Message : widget_message) : void =
         BranchSelectedEvent.Signal(branch_choice{Player := Message.Player, Branch := route_branch.NorthExpress})
-        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Move via NORTH EXPRESS branch."})
+        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Interceptor unit cut off AVENUE NORTH corridor."})
 
-    OnCmdPushSouthClick<private>(Message : widget_message) : void =
+    OnCmdEnfCutSouthClick<private>(Message : widget_message) : void =
         BranchSelectedEvent.Signal(branch_choice{Player := Message.Player, Branch := route_branch.SouthIndustrial})
-        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Move via SOUTH INDUSTRIAL branch."})
+        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Contain CANAL SOUTH perimeter exit lane."})
+
+    OnCmdRatVaultClick<private>(Message : widget_message) : void =
+        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Hold central Vault Core until extraction unlocks."})
+
+    OnCmdRatShutterClick<private>(Message : widget_message) : void =
+        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Raise Amber Shutter — clear line to idling sedan."})
+
+    OnCmdRatBreakNorthClick<private>(Message : widget_message) : void =
+        BranchSelectedEvent.Signal(branch_choice{Player := Message.Player, Branch := route_branch.NorthExpress})
+        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Break out via AVENUE NORTH — keep moving."})
+
+    OnCmdRatBreakSouthClick<private>(Message : widget_message) : void =
+        BranchSelectedEvent.Signal(branch_choice{Player := Message.Player, Branch := route_branch.SouthIndustrial})
+        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Break out via CANAL SOUTH — stay off main curb."})
 
     OnCmdCloseClick<private>(Message : widget_message) : void =
         CloseCommandRequestedEvent.Signal(Message.Player)

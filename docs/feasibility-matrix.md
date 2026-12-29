@@ -59,11 +59,11 @@ Run this test in an **isolated test level** (or corner of the greybox island) us
 
 | Area | Questions to Verify Against Browser / Unreal Prototypes | Findings from `C:\Target Acquisition` |
 | :--- | :--- | :--- |
-| **Scoring Formula** | Exact points for Primer objective, eliminations, vehicle disable/intercept, Getaway extraction, and speed/style bonuses? | Pending PC inspection |
+| **Scoring Formula** | Exact points for Primer objective, eliminations, vehicle disable/intercept, Getaway extraction, and clean-escape bonuses? | Pending PC inspection |
 | **Primer Mechanics** | Single capture point vs. multi-node hack vs. carryable intel item? Any overtime or sudden-death rule? | Pending PC inspection |
 | **Faction Differences** | Do Enforcers and Rats differ in loadout, speed, spawn distance, vehicle class, or tactical cooldowns? | Pending PC inspection |
 | **Planning Board Controls** | What decisions did players make pre-round (spawn, squad, route, gadget)? Which translate cleanly to Verse buttons? | Pending PC inspection |
 | **Overhead Command Actions** | Exact command options offered in the browser prototype? Map each to a discrete button/zone trigger in `ta_ui_controller`. | Pending PC inspection |
-| **Getaway Rules & Hazards** | Win conditions (time survival vs. distance vs. vehicle HP)? Any roadblocks, boosts, shortcuts, or EMP/slow hazards? | Pending PC inspection |
+| **Getaway Rules & Hazards** | Win conditions (safehouse arrival vs. timer vs. vehicle integrity)? Any roadblocks, alley shortcuts, or EMP/containment hazards? | Pending PC inspection |
 | **Standalone Getaway Mode** | Starting scores, timer length, and vehicle staging differences when skipping Tactical Primer? | Pending PC inspection |
 | **Original Lore & Naming** | Approved fictional names for factions, objectives, sectors, and callouts (verify no protected third-party IP)? | Pending PC inspection |

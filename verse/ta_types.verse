@@ -48,17 +48,17 @@ route_branch<public> := enum:
 
 # Coherent UI palette matching docs/ui-style-guide.md and docs/ui-samples.html.
 ta_theme<public> := module:
-    NeutralPanel<public>() : color = MakeColorFromHex("#111827")
-    NeutralSurface<public>() : color = MakeColorFromHex("#1F2937")
-    NeutralGreybox<public>() : color = MakeColorFromHex("#6B7280")
-    AmberInteractive<public>() : color = MakeColorFromHex("#F59E0B")
-    CyanObjective<public>() : color = MakeColorFromHex("#06B6D4")
-    GoldObjective<public>() : color = MakeColorFromHex("#FACC15")
-    GreenTransition<public>() : color = MakeColorFromHex("#22C55E")
-    EnforcerAccent<public>() : color = MakeColorFromHex("#06B6D4")
-    RatAccent<public>() : color = MakeColorFromHex("#FACC15")
-    TextPrimary<public>() : color = MakeColorFromHex("#F9FAFB")
-    TextMuted<public>() : color = MakeColorFromHex("#9CA3AF")
+    NeutralPanel<public>() : color = MakeColorFromHex("#0B0E14")
+    NeutralSurface<public>() : color = MakeColorFromHex("#161B22")
+    NeutralGreybox<public>() : color = MakeColorFromHex("#525B66")
+    AmberInteractive<public>() : color = MakeColorFromHex("#D97706")
+    CyanObjective<public>() : color = MakeColorFromHex("#7EC8E3")
+    GoldObjective<public>() : color = MakeColorFromHex("#E5A93C")
+    GreenTransition<public>() : color = MakeColorFromHex("#34D399")
+    EnforcerAccent<public>() : color = MakeColorFromHex("#7EC8E3")
+    RatAccent<public>() : color = MakeColorFromHex("#E5A93C")
+    TextPrimary<public>() : color = MakeColorFromHex("#F1F5F9")
+    TextMuted<public>() : color = MakeColorFromHex("#94A3B8")
 
 # Data-driven scenario configuration exposed in UEFN Details panel.
 scenario_config<public> := class<concrete>:
@@ -159,5 +159,22 @@ SquadToLabel<public>(Squad : squad_id) : string =
 BranchToLabel<public>(Branch : route_branch) : string =
     case(Branch):
         route_branch.Undecided => "UNDECIDED"
-        route_branch.NorthExpress => "NORTH EXPRESS"
-        route_branch.SouthIndustrial => "SOUTH INDUSTRIAL"
+        route_branch.NorthExpress => "AVENUE NORTH"
+        route_branch.SouthIndustrial => "CANAL SOUTH"
+
+EnforcerStagingLabel<public>(Branch : route_branch) : string =
+    case(Branch):
+        route_branch.Undecided => "UNASSIGNED"
+        route_branch.NorthExpress => "NORTH ENTRY"
+        route_branch.SouthIndustrial => "SOUTH PERIMETER"
+
+RatStagingLabel<public>(Branch : route_branch) : string =
+    case(Branch):
+        route_branch.Undecided => "UNASSIGNED"
+        route_branch.NorthExpress => "WEST LOADING DOCK"
+        route_branch.SouthIndustrial => "EAST ALLEY GARAGE"
+
+StagingPlanLabel<public>(Faction : faction_id, Branch : route_branch) : string =
+    if (Faction = faction_id.Enforcers):
+        return EnforcerStagingLabel(Branch)
+    return RatStagingLabel(Branch)

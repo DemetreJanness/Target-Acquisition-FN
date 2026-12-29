@@ -172,7 +172,7 @@ ta_match_director<public> := class(creative_device):
 
         # Phase 1: Planning
         set Snapshot.Phase = match_phase.Planning
-        set Snapshot.StatusLine = "Planning open — pick faction, squad, and route recon."
+        set Snapshot.StatusLine = "Pre-op briefing — pick faction, squad, and entry/exfil plan."
         for (Player -> State : PlayerStates):
             set State.IsReady = false
             UIController.EnsureHud(Player, Snapshot, State)
@@ -202,8 +202,8 @@ ta_match_director<public> := class(creative_device):
     RunPrimerPhase<private>(ActiveScenario : scenario_config)<suspends> : void =
         set Snapshot.Phase = match_phase.Primer
         set Snapshot.StatusLine = "Primer: {ActiveScenario.PrimerObjectiveLabel}"
-        set Snapshot.EnforcerCallout = "Defend the Primer objective."
-        set Snapshot.RatCallout = "Capture {ActiveScenario.PrimerObjectiveLabel}."
+        set Snapshot.EnforcerCallout = "Stage perimeter & contain the Relay Building."
+        set Snapshot.RatCallout = "Inside target building — secure {ActiveScenario.PrimerObjectiveLabel}."
 
         TeleportAllPlayersToPrimer()
         ApplyOnFootCameraToAll()
@@ -218,16 +218,16 @@ ta_match_director<public> := class(creative_device):
         if (Snapshot.PrimerWinner = faction_id.Unassigned):
             set Snapshot.PrimerWinner = faction_id.Enforcers
             AwardFactionPoints(faction_id.Enforcers, PrimerScoreAward)
-            set Snapshot.StatusLine = "Primer timer expired — Enforcers hold the sector."
+            set Snapshot.StatusLine = "Perimeter held — compromised blowout shutter open under pressure."
 
         PrimerCaptureObjective.Disable()
         RefreshAllHud()
 
     RunVehicleTransitionPhase<private>(ActiveScenario : scenario_config)<suspends> : void =
         set Snapshot.Phase = match_phase.VehicleTransition
-        set Snapshot.StatusLine = "GREEN ZONE: Board Getaway Vehicles!"
-        set Snapshot.EnforcerCallout = "Mount interceptors in the Green Zone."
-        set Snapshot.RatCallout = "Reach Green Zone and launch the getaway!"
+        set Snapshot.StatusLine = "EXIT TO VEHICLES — Amber shutter raised onto Green staging bays."
+        set Snapshot.EnforcerCallout = "Mount exterior interceptors and seal bay exits."
+        set Snapshot.RatCallout = "Exit through Amber shutter and board idling sedan!"
 
         # Always reset vehicles for clean transition
         for (Spawner : GetawayVehicles):
@@ -245,9 +245,9 @@ ta_match_director<public> := class(creative_device):
 
     RunLinearGetawayPhase<private>(ActiveScenario : scenario_config)<suspends> : void =
         set Snapshot.Phase = match_phase.LinearGetaway
-        set Snapshot.StatusLine = "GETAWAY ACTIVE -> {ActiveScenario.GetawayDestinationLabel} (No laps)"
-        set Snapshot.EnforcerCallout = "Intercept Rats before Extraction!"
-        set Snapshot.RatCallout = "Push a branch to {ActiveScenario.GetawayDestinationLabel}!"
+        set Snapshot.StatusLine = "URBAN PURSUIT -> {ActiveScenario.GetawayDestinationLabel} (No laps)"
+        set Snapshot.EnforcerCallout = "Intercept suspect vehicle before {ActiveScenario.GetawayDestinationLabel}!"
+        set Snapshot.RatCallout = "Clear the Relay block and reach {ActiveScenario.GetawayDestinationLabel}!"
 
         # Despawn Primer NPCs cleanly so unused guards do not idle during vehicle pursuit.
         DisableAllNpcSpawners()
@@ -406,7 +406,8 @@ ta_match_director<public> := class(creative_device):
             Choice := UIController.BranchSelectedEvent.Await()
             if (State := PlayerStates[Choice.Player]):
                 set State.PreferredBranch = Choice.Branch
-                set Snapshot.ActiveBranch = Choice.Branch
+                if (Snapshot.Phase <> match_phase.Planning):
+                    set Snapshot.ActiveBranch = Choice.Branch
                 RefreshAllHud()
                 if (Snapshot.Phase = match_phase.Planning):
                     UIController.ShowPlanningBoard(Choice.Player, Snapshot, State)
@@ -485,13 +486,13 @@ ta_match_director<public> := class(creative_device):
     OnAgentEnteredNorthBranch<private>(Agent : agent) : void =
         if (Snapshot.Phase = match_phase.LinearGetaway):
             set Snapshot.ActiveBranch = route_branch.NorthExpress
-            set Snapshot.StatusLine = "Active Pursuit Branch: NORTH EXPRESS"
+            set Snapshot.StatusLine = "Active Pursuit Corridor: {BranchToLabel(route_branch.NorthExpress)}"
             RefreshAllHud()
 
     OnAgentEnteredSouthBranch<private>(Agent : agent) : void =
         if (Snapshot.Phase = match_phase.LinearGetaway):
             set Snapshot.ActiveBranch = route_branch.SouthIndustrial
-            set Snapshot.StatusLine = "Active Pursuit Branch: SOUTH INDUSTRIAL"
+            set Snapshot.StatusLine = "Active Pursuit Corridor: {BranchToLabel(route_branch.SouthIndustrial)}"
             RefreshAllHud()
 
     OnAgentEnteredExtractionZone<private>(Agent : agent) : void =
