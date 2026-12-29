@@ -59,6 +59,8 @@ ta_theme<public> := module:
     RatAccent<public>() : color = MakeColorFromHex("#E5A93C")
     TextPrimary<public>() : color = MakeColorFromHex("#F1F5F9")
     TextMuted<public>() : color = MakeColorFromHex("#94A3B8")
+    HairlineBorder<public>() : color = MakeColorFromHex("#334155")
+    CornerTick<public>() : color = MakeColorFromHex("#F1F5F9")
 
 # Data-driven scenario configuration exposed in UEFN Details panel.
 scenario_config<public> := class<concrete>:
@@ -149,6 +151,12 @@ FactionToLabel<public>(Faction : faction_id) : string =
         faction_id.Unassigned => "UNASSIGNED"
         faction_id.Enforcers => "ENFORCERS"
         faction_id.Rats => "RATS"
+
+FactionAccent<public>(Faction : faction_id) : color =
+    case(Faction):
+        faction_id.Enforcers => ta_theme.EnforcerAccent()
+        faction_id.Rats => ta_theme.RatAccent()
+        faction_id.Unassigned => ta_theme.AmberInteractive()
 
 SquadToLabel<public>(Squad : squad_id) : string =
     case(Squad):

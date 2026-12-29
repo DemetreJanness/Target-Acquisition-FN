@@ -24,6 +24,7 @@ ta_ui_controller<public> := class:
     CloseCommandRequestedEvent<public> : event(player) = event(player){}
 
     var HudCanvasByPlayer<private> : [player]?canvas = map{}
+    var HudAccentBarByPlayer<private> : [player]color_block = map{}
     var HudPhaseTextByPlayer<private> : [player]text_block = map{}
     var HudScoreTextByPlayer<private> : [player]text_block = map{}
     var HudStatusTextByPlayer<private> : [player]text_block = map{}
@@ -37,6 +38,13 @@ ta_ui_controller<public> := class:
             return
 
         if (PlayerUI := GetPlayerUI[Player]):
+            ActiveAccent := FactionAccent(State.Faction)
+
+            AccentBar := color_block:
+                DefaultColor := ActiveAccent
+                DefaultOpacity := 1.0
+                DefaultDesiredSize := vector2{X := 760.0, Y := 2.0}
+
             PhaseText := text_block:
                 DefaultText := StringToMessage("{PhaseToLabel(Snapshot.Phase)} | {Snapshot.RemainingSeconds}s")
                 DefaultTextColor := ta_theme.TextPrimary()
@@ -54,50 +62,39 @@ ta_ui_controller<public> := class:
 
             CalloutText := text_block:
                 DefaultText := StringToMessage(BuildFactionCallout(Snapshot, State))
-                DefaultTextColor := ta_theme.CyanObjective()
+                DefaultTextColor := ActiveAccent
                 DefaultTextSize := 13.0
 
-            HudBar := overlay:
+            HudContent := stack_box:
+                Orientation := orientation.Vertical
                 Slots := array:
-                    overlay_slot:
-                        HorizontalAlignment := horizontal_alignment.Fill
-                        VerticalAlignment := vertical_alignment.Fill
-                        Widget := color_block:
-                            DefaultColor := ta_theme.NeutralPanel()
-                            DefaultOpacity := 0.88
-                            DefaultDesiredSize := vector2{X := 760.0, Y := 88.0}
-                    overlay_slot:
-                        HorizontalAlignment := horizontal_alignment.Fill
-                        VerticalAlignment := vertical_alignment.Top
-                        Widget := color_block:
-                            DefaultColor := ta_theme.CyanObjective()
-                            DefaultOpacity := 1.0
-                            DefaultDesiredSize := vector2{X := 760.0, Y := 4.0}
-                    overlay_slot:
+                    stack_box_slot:
                         HorizontalAlignment := horizontal_alignment.Center
-                        VerticalAlignment := vertical_alignment.Center
-                        Padding := margin{Top := 8.0, Left := 18.0, Right := 18.0, Bottom := 8.0}
                         Widget := stack_box:
-                            Orientation := orientation.Vertical
+                            Orientation := orientation.Horizontal
                             Slots := array:
                                 stack_box_slot:
-                                    HorizontalAlignment := horizontal_alignment.Center
-                                    Widget := stack_box:
-                                        Orientation := orientation.Horizontal
-                                        Slots := array:
-                                            stack_box_slot:
-                                                Padding := margin{Right := 24.0}
-                                                Widget := PhaseText
-                                            stack_box_slot:
-                                                Widget := ScoreText
+                                    Padding := margin{Right := 24.0}
+                                    Widget := PhaseText
                                 stack_box_slot:
-                                    HorizontalAlignment := horizontal_alignment.Center
-                                    Padding := margin{Top := 4.0}
-                                    Widget := StatusText
-                                stack_box_slot:
-                                    HorizontalAlignment := horizontal_alignment.Center
-                                    Padding := margin{Top := 2.0}
-                                    Widget := CalloutText
+                                    Widget := ScoreText
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Top := 4.0}
+                        Widget := StatusText
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Top := 2.0}
+                        Widget := CalloutText
+
+            HudBar := BuildTacticalOpsPanel(
+                HudContent,
+                AccentBar,
+                760.0,
+                88.0,
+                0.86,
+                margin{Top := 8.0, Left := 18.0, Right := 18.0, Bottom := 8.0}
+            )
 
             NewHudCanvas := canvas:
                 Slots := array:
@@ -110,13 +107,17 @@ ta_ui_controller<public> := class:
 
             PlayerUI.AddWidget(NewHudCanvas, player_ui_slot{InputMode := ui_input_mode.None})
             if (set HudCanvasByPlayer[Player] = option{NewHudCanvas}) {}
+            if (set HudAccentBarByPlayer[Player] = AccentBar) {}
             if (set HudPhaseTextByPlayer[Player] = PhaseText) {}
             if (set HudScoreTextByPlayer[Player] = ScoreText) {}
             if (set HudStatusTextByPlayer[Player] = StatusText) {}
             if (set HudCalloutTextByPlayer[Player] = CalloutText) {}
 
-    # Updates live HUD text without rebuilding widgets.
+    # Updates live HUD text and faction accent color without rebuilding widgets.
     RefreshHud<public>(Player : player, Snapshot : match_snapshot, State : player_match_state) : void =
+        ActiveAccent := FactionAccent(State.Faction)
+        if (AccentBar := HudAccentBarByPlayer[Player]):
+            AccentBar.SetColor(ActiveAccent)
         if (PhaseText := HudPhaseTextByPlayer[Player]):
             PhaseText.SetText(StringToMessage("{PhaseToLabel(Snapshot.Phase)} | {Snapshot.RemainingSeconds}s"))
         if (ScoreText := HudScoreTextByPlayer[Player]):
@@ -125,6 +126,7 @@ ta_ui_controller<public> := class:
             StatusText.SetText(StringToMessage(BuildPlayerStatusLine(Snapshot, State)))
         if (CalloutText := HudCalloutTextByPlayer[Player]):
             CalloutText.SetText(StringToMessage(BuildFactionCallout(Snapshot, State)))
+            CalloutText.SetTextColor(ActiveAccent)
 
     # Interactive Planning Board (ui_input_mode.All) — asymmetric by faction.
     ShowPlanningBoard<public>(Player : player, Snapshot : match_snapshot, State : player_match_state) : void =
@@ -208,7 +210,7 @@ ta_ui_controller<public> := class:
                         HorizontalAlignment := horizontal_alignment.Center
                         Widget := ReadyButton
 
-            Modal := BuildModalCard(PanelContent, ta_theme.AmberInteractive(), 680.0, 320.0)
+            Modal := BuildModalCard(PanelContent, FactionAccent(State.Faction), 680.0, 320.0)
             PlayerUI.AddWidget(Modal, player_ui_slot{InputMode := ui_input_mode.All})
             if (set OverlayCanvasByPlayer[Player] = option{Modal}) {}
 
@@ -278,27 +280,19 @@ ta_ui_controller<public> := class:
                         HorizontalAlignment := horizontal_alignment.Center
                         Widget := CloseButton
 
-            Panel := overlay:
-                Slots := array:
-                    overlay_slot:
-                        HorizontalAlignment := horizontal_alignment.Fill
-                        VerticalAlignment := vertical_alignment.Fill
-                        Widget := color_block:
-                            DefaultColor := ta_theme.NeutralPanel()
-                            DefaultOpacity := 0.90
-                            DefaultDesiredSize := vector2{X := 660.0, Y := 190.0}
-                    overlay_slot:
-                        HorizontalAlignment := horizontal_alignment.Fill
-                        VerticalAlignment := vertical_alignment.Top
-                        Widget := color_block:
-                            DefaultColor := ta_theme.GreenTransition()
-                            DefaultOpacity := 1.0
-                            DefaultDesiredSize := vector2{X := 660.0, Y := 4.0}
-                    overlay_slot:
-                        HorizontalAlignment := horizontal_alignment.Center
-                        VerticalAlignment := vertical_alignment.Center
-                        Padding := margin{Top := 12.0, Left := 16.0, Right := 16.0, Bottom := 12.0}
-                        Widget := PanelContent
+            LiveTopBar := color_block:
+                DefaultColor := ta_theme.GreenTransition()
+                DefaultOpacity := 1.0
+                DefaultDesiredSize := vector2{X := 660.0, Y := 2.0}
+
+            Panel := BuildTacticalOpsPanel(
+                PanelContent,
+                LiveTopBar,
+                660.0,
+                190.0,
+                0.88,
+                margin{Top := 12.0, Left := 16.0, Right := 16.0, Bottom := 12.0}
+            )
 
             BottomCanvas := canvas:
                 Slots := array:
@@ -316,6 +310,9 @@ ta_ui_controller<public> := class:
     ShowResultsOverlay<public>(Player : player, Snapshot : match_snapshot) : void =
         ClearOverlay(Player)
         if (PlayerUI := GetPlayerUI[Player]):
+            WinnerAccent := FactionAccent(Snapshot.MatchWinner)
+            HeadlineText := if (Snapshot.MatchWinner = faction_id.Enforcers) then "SUSPECTS CONTAINED — ENFORCERS WIN" else if (Snapshot.MatchWinner = faction_id.Rats) then "EXTRACTION COMPLETE — RATS WIN" else "ROUND COMPLETE — DRAW"
+
             ResultsContent := stack_box:
                 Orientation := orientation.Vertical
                 Slots := array:
@@ -323,14 +320,14 @@ ta_ui_controller<public> := class:
                         HorizontalAlignment := horizontal_alignment.Center
                         Padding := margin{Bottom := 6.0}
                         Widget := text_block:
-                            DefaultText := StringToMessage("MATCH COMPLETE — {FactionToLabel(Snapshot.MatchWinner)} WIN")
-                            DefaultTextColor := ta_theme.GoldObjective()
-                            DefaultTextSize := 24.0
+                            DefaultText := StringToMessage(HeadlineText)
+                            DefaultTextColor := WinnerAccent
+                            DefaultTextSize := 22.0
                     stack_box_slot:
                         HorizontalAlignment := horizontal_alignment.Center
                         Padding := margin{Bottom := 6.0}
                         Widget := text_block:
-                            DefaultText := StringToMessage("Scenario: {Snapshot.ScenarioName} | Route: {BranchToLabel(Snapshot.ActiveBranch)}")
+                            DefaultText := StringToMessage("Sector: {Snapshot.ScenarioName} | Corridor: {BranchToLabel(Snapshot.ActiveBranch)} · NO LAPS")
                             DefaultTextColor := ta_theme.TextPrimary()
                             DefaultTextSize := 15.0
                     stack_box_slot:
@@ -354,7 +351,7 @@ ta_ui_controller<public> := class:
                             DefaultTextColor := ta_theme.TextMuted()
                             DefaultTextSize := 13.0
 
-            Modal := BuildModalCard(ResultsContent, ta_theme.GoldObjective(), 620.0, 220.0)
+            Modal := BuildModalCard(ResultsContent, WinnerAccent, 640.0, 224.0)
             PlayerUI.AddWidget(Modal, player_ui_slot{InputMode := ui_input_mode.None})
             if (set OverlayCanvasByPlayer[Player] = option{Modal}) {}
 
@@ -376,28 +373,85 @@ ta_ui_controller<public> := class:
         for (Player : Players):
             RemovePlayerUI(Player)
 
-    BuildModalCard<private>(Content : widget, Accent : color, Width : float, Height : float) : canvas =
-        Card := overlay:
+    # Locked Direction 1 · Tactical Ops panel frame:
+    # 1px slate hairline, matte obsidian glass fill, 2px top accent rule, and L-bracket corner ticks.
+    BuildTacticalOpsPanel<private>(
+        Content : widget,
+        TopAccentBar : color_block,
+        Width : float,
+        Height : float,
+        PanelOpacity : float,
+        ContentPadding : margin
+    ) : overlay =
+        return overlay:
             Slots := array:
                 overlay_slot:
                     HorizontalAlignment := horizontal_alignment.Fill
                     VerticalAlignment := vertical_alignment.Fill
                     Widget := color_block:
-                        DefaultColor := ta_theme.NeutralPanel()
-                        DefaultOpacity := 0.94
+                        DefaultColor := ta_theme.HairlineBorder()
+                        DefaultOpacity := 0.55
                         DefaultDesiredSize := vector2{X := Width, Y := Height}
                 overlay_slot:
                     HorizontalAlignment := horizontal_alignment.Fill
+                    VerticalAlignment := vertical_alignment.Fill
+                    Padding := margin{Top := 1.0, Left := 1.0, Right := 1.0, Bottom := 1.0}
+                    Widget := color_block:
+                        DefaultColor := ta_theme.NeutralPanel()
+                        DefaultOpacity := PanelOpacity
+                        DefaultDesiredSize := vector2{X := Width - 2.0, Y := Height - 2.0}
+                overlay_slot:
+                    HorizontalAlignment := horizontal_alignment.Fill
+                    VerticalAlignment := vertical_alignment.Top
+                    Widget := TopAccentBar
+                overlay_slot:
+                    HorizontalAlignment := horizontal_alignment.Left
                     VerticalAlignment := vertical_alignment.Top
                     Widget := color_block:
-                        DefaultColor := Accent
-                        DefaultOpacity := 1.0
-                        DefaultDesiredSize := vector2{X := Width, Y := 5.0}
+                        DefaultColor := ta_theme.CornerTick()
+                        DefaultOpacity := 0.72
+                        DefaultDesiredSize := vector2{X := 8.0, Y := 2.0}
+                overlay_slot:
+                    HorizontalAlignment := horizontal_alignment.Left
+                    VerticalAlignment := vertical_alignment.Top
+                    Widget := color_block:
+                        DefaultColor := ta_theme.CornerTick()
+                        DefaultOpacity := 0.72
+                        DefaultDesiredSize := vector2{X := 2.0, Y := 8.0}
+                overlay_slot:
+                    HorizontalAlignment := horizontal_alignment.Right
+                    VerticalAlignment := vertical_alignment.Bottom
+                    Widget := color_block:
+                        DefaultColor := ta_theme.CornerTick()
+                        DefaultOpacity := 0.72
+                        DefaultDesiredSize := vector2{X := 8.0, Y := 2.0}
+                overlay_slot:
+                    HorizontalAlignment := horizontal_alignment.Right
+                    VerticalAlignment := vertical_alignment.Bottom
+                    Widget := color_block:
+                        DefaultColor := ta_theme.CornerTick()
+                        DefaultOpacity := 0.72
+                        DefaultDesiredSize := vector2{X := 2.0, Y := 8.0}
                 overlay_slot:
                     HorizontalAlignment := horizontal_alignment.Center
                     VerticalAlignment := vertical_alignment.Center
-                    Padding := margin{Top := 20.0, Left := 24.0, Right := 24.0, Bottom := 20.0}
+                    Padding := ContentPadding
                     Widget := Content
+
+    BuildModalCard<private>(Content : widget, Accent : color, Width : float, Height : float) : canvas =
+        TopBar := color_block:
+            DefaultColor := Accent
+            DefaultOpacity := 1.0
+            DefaultDesiredSize := vector2{X := Width, Y := 2.0}
+
+        Card := BuildTacticalOpsPanel(
+            Content,
+            TopBar,
+            Width,
+            Height,
+            0.90,
+            margin{Top := 20.0, Left := 24.0, Right := 24.0, Bottom := 20.0}
+        )
 
         return canvas:
             Slots := array:

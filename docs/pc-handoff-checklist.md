@@ -6,8 +6,8 @@ Use this checklist when you are back at your Windows PC with **UEFN** and **Fort
 
 ---
 
-## Step 1 — Create the Separate UEFN Project
-1. Launch **Unreal Editor for Fortnite (UEFN)**.
+## Step 1 — Launch UEFN & Create the Separate Project
+1. Since you already have **Unreal Engine (latest)** and **Fortnite** installed, open **Epic Games Launcher** and confirm **Unreal Editor for Fortnite (UEFN)** is installed and launched (separate free Epic Launcher entry from standard UE5).
 2. Choose **Project Templates → Blank** (clean island, no competing template logic).
 3. Save the new project in a **separate folder**, e.g. `C:\UEFN\TargetAcquisitionFortnite` (never inside `C:\Target Acquisition`).
 4. Optional but recommended: open `C:\Target Acquisition` read-only in a second window to fill out the **Browser Prototype Inspection Checklist** in [feasibility-matrix.md](feasibility-matrix.md).
@@ -30,7 +30,7 @@ Use this checklist when you are back at your Windows PC with **UEFN** and **Fort
 4. Record Pass/Fail directly inside `docs/feasibility-matrix.md`. Leave `EnableFirstPersonProof := false` on `ta_match_director` unless all 6 tests pass cleanly.
 
 ## Step 5 — Greybox Slice & Private Playtest (Milestone 2)
-1. Block out the color-coded greybox island from [greybox-slice-plan.md](greybox-slice-plan.md) (`Neutral #6B7280`, `Amber #F59E0B`, `Cyan #06B6D4` / `Gold #FACC15`, `Green #22C55E`) with **no circular race loops**.
+1. Block out the color-coded Tactical Ops greybox island from [greybox-slice-plan.md](greybox-slice-plan.md) (`Concrete #525B66`, `Amber #D97706`, `Steel Ice #7EC8E3`, `Burnished Gold #E5A93C`, `Green Bay #34D399`) with the physical building-to-car breakout and **no circular race loops**.
 2. Configure **Island Settings** exactly as listed in [greybox-slice-plan.md#4-recommended-island-settings-slice-1](greybox-slice-plan.md).
 3. Place `ta_match_director` in the level and wire every `@editable` slot using the table in `docs/greybox-slice-plan.md`.
 4. Run **Gate A (2-client private Fortnite session across 2 consecutive rounds)** and check off every box.
