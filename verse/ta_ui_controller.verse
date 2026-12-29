@@ -1,0 +1,452 @@
+# Target Acquisition — Fortnite Edition
+# File: ta_ui_controller.verse
+# Track: UX & QA (Hudson + Glitch) / Systems
+# NOTE: Authored in a remote Linux environment without UEFN installed.
+#       Requires compilation via "Verse -> Build Verse Code" in UEFN on Windows PC.
+#
+# Uses one coherent Verse player_ui language across HUD, Planning Board,
+# Overhead Command Panel (discrete tactical buttons — no fake 3D raycast claims),
+# Linear Getaway HUD, and Results Screen.
+
+using { /Fortnite.com/UI }
+using { /UnrealEngine.com/Temporary/SpatialMath }
+using { /UnrealEngine.com/Temporary/UI }
+using { /Verse.org/Colors }
+using { /Verse.org/Simulation }
+
+ta_ui_controller<public> := class:
+    # Decoupled UI events consumed by ta_match_director.
+    FactionSelectedEvent<public> : event(faction_choice) = event(faction_choice){}
+    SquadSelectedEvent<public> : event(squad_choice) = event(squad_choice){}
+    BranchSelectedEvent<public> : event(branch_choice) = event(branch_choice){}
+    PlayerReadyEvent<public> : event(player) = event(player){}
+    CommandCalloutEvent<public> : event(command_callout) = event(command_callout){}
+    CloseCommandRequestedEvent<public> : event(player) = event(player){}
+
+    var HudCanvasByPlayer<private> : [player]?canvas = map{}
+    var HudPhaseTextByPlayer<private> : [player]text_block = map{}
+    var HudScoreTextByPlayer<private> : [player]text_block = map{}
+    var HudStatusTextByPlayer<private> : [player]text_block = map{}
+    var HudCalloutTextByPlayer<private> : [player]text_block = map{}
+    var OverlayCanvasByPlayer<private> : [player]?canvas = map{}
+
+    # Creates the persistent non-blocking HUD bar once per player and updates it.
+    EnsureHud<public>(Player : player, Snapshot : match_snapshot, State : player_match_state) : void =
+        if (Existing := HudCanvasByPlayer[Player], Existing?):
+            RefreshHud(Player, Snapshot, State)
+            return
+
+        if (PlayerUI := GetPlayerUI[Player]):
+            PhaseText := text_block:
+                DefaultText := StringToMessage("{PhaseToLabel(Snapshot.Phase)} | {Snapshot.RemainingSeconds}s")
+                DefaultTextColor := ta_theme.TextPrimary()
+                DefaultTextSize := 16.0
+
+            ScoreText := text_block:
+                DefaultText := StringToMessage("ENFORCERS {Snapshot.EnforcersScore}  —  {Snapshot.RatsScore} RATS")
+                DefaultTextColor := ta_theme.GoldObjective()
+                DefaultTextSize := 16.0
+
+            StatusText := text_block:
+                DefaultText := StringToMessage(BuildPlayerStatusLine(Snapshot, State))
+                DefaultTextColor := ta_theme.TextMuted()
+                DefaultTextSize := 13.0
+
+            CalloutText := text_block:
+                DefaultText := StringToMessage(BuildFactionCallout(Snapshot, State))
+                DefaultTextColor := ta_theme.CyanObjective()
+                DefaultTextSize := 13.0
+
+            HudBar := overlay:
+                Slots := array:
+                    overlay_slot:
+                        HorizontalAlignment := horizontal_alignment.Fill
+                        VerticalAlignment := vertical_alignment.Fill
+                        Widget := color_block:
+                            DefaultColor := ta_theme.NeutralPanel()
+                            DefaultOpacity := 0.88
+                            DefaultDesiredSize := vector2{X := 760.0, Y := 88.0}
+                    overlay_slot:
+                        HorizontalAlignment := horizontal_alignment.Fill
+                        VerticalAlignment := vertical_alignment.Top
+                        Widget := color_block:
+                            DefaultColor := ta_theme.CyanObjective()
+                            DefaultOpacity := 1.0
+                            DefaultDesiredSize := vector2{X := 760.0, Y := 4.0}
+                    overlay_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        VerticalAlignment := vertical_alignment.Center
+                        Padding := margin{Top := 8.0, Left := 18.0, Right := 18.0, Bottom := 8.0}
+                        Widget := stack_box:
+                            Orientation := orientation.Vertical
+                            Slots := array:
+                                stack_box_slot:
+                                    HorizontalAlignment := horizontal_alignment.Center
+                                    Widget := stack_box:
+                                        Orientation := orientation.Horizontal
+                                        Slots := array:
+                                            stack_box_slot:
+                                                Padding := margin{Right := 24.0}
+                                                Widget := PhaseText
+                                            stack_box_slot:
+                                                Widget := ScoreText
+                                stack_box_slot:
+                                    HorizontalAlignment := horizontal_alignment.Center
+                                    Padding := margin{Top := 4.0}
+                                    Widget := StatusText
+                                stack_box_slot:
+                                    HorizontalAlignment := horizontal_alignment.Center
+                                    Padding := margin{Top := 2.0}
+                                    Widget := CalloutText
+
+            NewHudCanvas := canvas:
+                Slots := array:
+                    canvas_slot:
+                        Anchors := anchors{Minimum := vector2{X := 0.5, Y := 0.0}, Maximum := vector2{X := 0.5, Y := 0.0}}
+                        Offsets := margin{Top := 16.0, Left := 0.0, Right := 0.0, Bottom := 0.0}
+                        Alignment := vector2{X := 0.5, Y := 0.0}
+                        SizeToContent := true
+                        Widget := HudBar
+
+            PlayerUI.AddWidget(NewHudCanvas, player_ui_slot{InputMode := ui_input_mode.None})
+            if (set HudCanvasByPlayer[Player] = option{NewHudCanvas}) {}
+            if (set HudPhaseTextByPlayer[Player] = PhaseText) {}
+            if (set HudScoreTextByPlayer[Player] = ScoreText) {}
+            if (set HudStatusTextByPlayer[Player] = StatusText) {}
+            if (set HudCalloutTextByPlayer[Player] = CalloutText) {}
+
+    # Updates live HUD text without rebuilding widgets.
+    RefreshHud<public>(Player : player, Snapshot : match_snapshot, State : player_match_state) : void =
+        if (PhaseText := HudPhaseTextByPlayer[Player]):
+            PhaseText.SetText(StringToMessage("{PhaseToLabel(Snapshot.Phase)} | {Snapshot.RemainingSeconds}s"))
+        if (ScoreText := HudScoreTextByPlayer[Player]):
+            ScoreText.SetText(StringToMessage("ENFORCERS {Snapshot.EnforcersScore}  —  {Snapshot.RatsScore} RATS"))
+        if (StatusText := HudStatusTextByPlayer[Player]):
+            StatusText.SetText(StringToMessage(BuildPlayerStatusLine(Snapshot, State)))
+        if (CalloutText := HudCalloutTextByPlayer[Player]):
+            CalloutText.SetText(StringToMessage(BuildFactionCallout(Snapshot, State)))
+
+    # Interactive Planning Board (ui_input_mode.All).
+    ShowPlanningBoard<public>(Player : player, Snapshot : match_snapshot, State : player_match_state) : void =
+        ClearOverlay(Player)
+        if (PlayerUI := GetPlayerUI[Player]):
+            EnforcersButton := button_loud{DefaultText := StringToMessage("JOIN ENFORCERS")}
+            RatsButton := button_loud{DefaultText := StringToMessage("JOIN RATS")}
+            AlphaButton := button_loud{DefaultText := StringToMessage("SQUAD ALPHA")}
+            BravoButton := button_loud{DefaultText := StringToMessage("SQUAD BRAVO")}
+            CharlieButton := button_loud{DefaultText := StringToMessage("SQUAD CHARLIE")}
+            NorthButton := button_loud{DefaultText := StringToMessage("RECON: NORTH EXPRESS")}
+            SouthButton := button_loud{DefaultText := StringToMessage("RECON: SOUTH INDUSTRIAL")}
+            ReadyButton := button_loud{DefaultText := StringToMessage("LOCK IN & READY")}
+
+            EnforcersButton.OnClick().Subscribe(OnPickEnforcersClick)
+            RatsButton.OnClick().Subscribe(OnPickRatsClick)
+            AlphaButton.OnClick().Subscribe(OnPickAlphaClick)
+            BravoButton.OnClick().Subscribe(OnPickBravoClick)
+            CharlieButton.OnClick().Subscribe(OnPickCharlieClick)
+            NorthButton.OnClick().Subscribe(OnPickNorthClick)
+            SouthButton.OnClick().Subscribe(OnPickSouthClick)
+            ReadyButton.OnClick().Subscribe(OnReadyClick)
+
+            PanelContent := stack_box:
+                Orientation := orientation.Vertical
+                Slots := array:
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Bottom := 6.0}
+                        Widget := text_block:
+                            DefaultText := StringToMessage("PLANNING BOARD — {Snapshot.ScenarioName}")
+                            DefaultTextColor := ta_theme.TextPrimary()
+                            DefaultTextSize := 22.0
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Bottom := 12.0}
+                        Widget := text_block:
+                            DefaultText := StringToMessage("Current: {FactionToLabel(State.Faction)} | {SquadToLabel(State.Squad)} | Route: {BranchToLabel(State.PreferredBranch)}")
+                            DefaultTextColor := ta_theme.TextMuted()
+                            DefaultTextSize := 14.0
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Bottom := 8.0}
+                        Widget := stack_box:
+                            Orientation := orientation.Horizontal
+                            Slots := array:
+                                stack_box_slot:
+                                    Padding := margin{Right := 12.0}
+                                    Widget := EnforcersButton
+                                stack_box_slot:
+                                    Widget := RatsButton
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Bottom := 8.0}
+                        Widget := stack_box:
+                            Orientation := orientation.Horizontal
+                            Slots := array:
+                                stack_box_slot:
+                                    Padding := margin{Right := 8.0}
+                                    Widget := AlphaButton
+                                stack_box_slot:
+                                    Padding := margin{Right := 8.0}
+                                    Widget := BravoButton
+                                stack_box_slot:
+                                    Widget := CharlieButton
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Bottom := 12.0}
+                        Widget := stack_box:
+                            Orientation := orientation.Horizontal
+                            Slots := array:
+                                stack_box_slot:
+                                    Padding := margin{Right := 12.0}
+                                    Widget := NorthButton
+                                stack_box_slot:
+                                    Widget := SouthButton
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Widget := ReadyButton
+
+            Modal := BuildModalCard(PanelContent, ta_theme.AmberInteractive(), 680.0, 320.0)
+            PlayerUI.AddWidget(Modal, player_ui_slot{InputMode := ui_input_mode.All})
+            if (set OverlayCanvasByPlayer[Player] = option{Modal}) {}
+
+    # Interactive Overhead Command Overlay — discrete tactical buttons over live camera.
+    ShowOverheadCommandOverlay<public>(Player : player, Snapshot : match_snapshot, State : player_match_state) : void =
+        ClearOverlay(Player)
+        if (PlayerUI := GetPlayerUI[Player]):
+            FocusObjButton := button_loud{DefaultText := StringToMessage("FOCUS PRIMER OBJECTIVE")}
+            StageGreenButton := button_loud{DefaultText := StringToMessage("STAGE GREEN VEHICLE ZONE")}
+            PushNorthButton := button_loud{DefaultText := StringToMessage("CALL NORTH EXPRESS")}
+            PushSouthButton := button_loud{DefaultText := StringToMessage("CALL SOUTH INDUSTRIAL")}
+            CloseButton := button_loud{DefaultText := StringToMessage("RETURN TO ON-FOOT VIEW")}
+
+            FocusObjButton.OnClick().Subscribe(OnCmdFocusObjectiveClick)
+            StageGreenButton.OnClick().Subscribe(OnCmdStageGreenClick)
+            PushNorthButton.OnClick().Subscribe(OnCmdPushNorthClick)
+            PushSouthButton.OnClick().Subscribe(OnCmdPushSouthClick)
+            CloseButton.OnClick().Subscribe(OnCmdCloseClick)
+
+            PanelContent := stack_box:
+                Orientation := orientation.Vertical
+                Slots := array:
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Bottom := 4.0}
+                        Widget := text_block:
+                            DefaultText := StringToMessage("OVERHEAD COMMAND — LIVE MATCH (NO PAUSE)")
+                            DefaultTextColor := ta_theme.GreenTransition()
+                            DefaultTextSize := 16.0
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Bottom := 8.0}
+                        Widget := text_block:
+                            DefaultText := StringToMessage("{FactionToLabel(State.Faction)} | Active Route: {BranchToLabel(Snapshot.ActiveBranch)}")
+                            DefaultTextColor := ta_theme.TextMuted()
+                            DefaultTextSize := 13.0
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Bottom := 6.0}
+                        Widget := stack_box:
+                            Orientation := orientation.Horizontal
+                            Slots := array:
+                                stack_box_slot:
+                                    Padding := margin{Right := 8.0}
+                                    Widget := FocusObjButton
+                                stack_box_slot:
+                                    Widget := StageGreenButton
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Bottom := 8.0}
+                        Widget := stack_box:
+                            Orientation := orientation.Horizontal
+                            Slots := array:
+                                stack_box_slot:
+                                    Padding := margin{Right := 8.0}
+                                    Widget := PushNorthButton
+                                stack_box_slot:
+                                    Widget := PushSouthButton
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Widget := CloseButton
+
+            Panel := overlay:
+                Slots := array:
+                    overlay_slot:
+                        HorizontalAlignment := horizontal_alignment.Fill
+                        VerticalAlignment := vertical_alignment.Fill
+                        Widget := color_block:
+                            DefaultColor := ta_theme.NeutralPanel()
+                            DefaultOpacity := 0.90
+                            DefaultDesiredSize := vector2{X := 660.0, Y := 190.0}
+                    overlay_slot:
+                        HorizontalAlignment := horizontal_alignment.Fill
+                        VerticalAlignment := vertical_alignment.Top
+                        Widget := color_block:
+                            DefaultColor := ta_theme.GreenTransition()
+                            DefaultOpacity := 1.0
+                            DefaultDesiredSize := vector2{X := 660.0, Y := 4.0}
+                    overlay_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        VerticalAlignment := vertical_alignment.Center
+                        Padding := margin{Top := 12.0, Left := 16.0, Right := 16.0, Bottom := 12.0}
+                        Widget := PanelContent
+
+            BottomCanvas := canvas:
+                Slots := array:
+                    canvas_slot:
+                        Anchors := anchors{Minimum := vector2{X := 0.5, Y := 1.0}, Maximum := vector2{X := 0.5, Y := 1.0}}
+                        Offsets := margin{Top := 0.0, Left := 0.0, Right := 0.0, Bottom := 28.0}
+                        Alignment := vector2{X := 0.5, Y := 1.0}
+                        SizeToContent := true
+                        Widget := Panel
+
+            PlayerUI.AddWidget(BottomCanvas, player_ui_slot{InputMode := ui_input_mode.All})
+            if (set OverlayCanvasByPlayer[Player] = option{BottomCanvas}) {}
+
+    # Non-blocking Results Summary Screen.
+    ShowResultsOverlay<public>(Player : player, Snapshot : match_snapshot) : void =
+        ClearOverlay(Player)
+        if (PlayerUI := GetPlayerUI[Player]):
+            ResultsContent := stack_box:
+                Orientation := orientation.Vertical
+                Slots := array:
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Bottom := 6.0}
+                        Widget := text_block:
+                            DefaultText := StringToMessage("MATCH COMPLETE — {FactionToLabel(Snapshot.MatchWinner)} WIN")
+                            DefaultTextColor := ta_theme.GoldObjective()
+                            DefaultTextSize := 24.0
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Bottom := 6.0}
+                        Widget := text_block:
+                            DefaultText := StringToMessage("Scenario: {Snapshot.ScenarioName} | Route: {BranchToLabel(Snapshot.ActiveBranch)}")
+                            DefaultTextColor := ta_theme.TextPrimary()
+                            DefaultTextSize := 15.0
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Bottom := 6.0}
+                        Widget := text_block:
+                            DefaultText := StringToMessage("Primer Winner: {FactionToLabel(Snapshot.PrimerWinner)}")
+                            DefaultTextColor := ta_theme.CyanObjective()
+                            DefaultTextSize := 15.0
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Padding := margin{Bottom := 10.0}
+                        Widget := text_block:
+                            DefaultText := StringToMessage("FINAL SCORE  |  ENFORCERS {Snapshot.EnforcersScore}  —  {Snapshot.RatsScore} RATS")
+                            DefaultTextColor := ta_theme.TextPrimary()
+                            DefaultTextSize := 18.0
+                    stack_box_slot:
+                        HorizontalAlignment := horizontal_alignment.Center
+                        Widget := text_block:
+                            DefaultText := StringToMessage("Resetting cleanly for next round in {Snapshot.RemainingSeconds}s...")
+                            DefaultTextColor := ta_theme.TextMuted()
+                            DefaultTextSize := 13.0
+
+            Modal := BuildModalCard(ResultsContent, ta_theme.GoldObjective(), 620.0, 220.0)
+            PlayerUI.AddWidget(Modal, player_ui_slot{InputMode := ui_input_mode.None})
+            if (set OverlayCanvasByPlayer[Player] = option{Modal}) {}
+
+    # Safely removes any active overlay (Planning, Command, Results).
+    ClearOverlay<public>(Player : player) : void =
+        if (PlayerUI := GetPlayerUI[Player], MaybeCanvas := OverlayCanvasByPlayer[Player], ActiveCanvas := MaybeCanvas?):
+            PlayerUI.RemoveWidget(ActiveCanvas)
+        if (set OverlayCanvasByPlayer[Player] = false) {}
+
+    # Removes all HUD and overlay widgets for one player.
+    RemovePlayerUI<public>(Player : player) : void =
+        ClearOverlay(Player)
+        if (PlayerUI := GetPlayerUI[Player], MaybeHud := HudCanvasByPlayer[Player], ActiveHud := MaybeHud?):
+            PlayerUI.RemoveWidget(ActiveHud)
+        if (set HudCanvasByPlayer[Player] = false) {}
+
+    # Clears UI for every player on round reset.
+    ResetAllUI<public>(Players : []player) : void =
+        for (Player : Players):
+            RemovePlayerUI(Player)
+
+    BuildModalCard<private>(Content : widget, Accent : color, Width : float, Height : float) : canvas =
+        Card := overlay:
+            Slots := array:
+                overlay_slot:
+                    HorizontalAlignment := horizontal_alignment.Fill
+                    VerticalAlignment := vertical_alignment.Fill
+                    Widget := color_block:
+                        DefaultColor := ta_theme.NeutralPanel()
+                        DefaultOpacity := 0.94
+                        DefaultDesiredSize := vector2{X := Width, Y := Height}
+                overlay_slot:
+                    HorizontalAlignment := horizontal_alignment.Fill
+                    VerticalAlignment := vertical_alignment.Top
+                    Widget := color_block:
+                        DefaultColor := Accent
+                        DefaultOpacity := 1.0
+                        DefaultDesiredSize := vector2{X := Width, Y := 5.0}
+                overlay_slot:
+                    HorizontalAlignment := horizontal_alignment.Center
+                    VerticalAlignment := vertical_alignment.Center
+                    Padding := margin{Top := 20.0, Left := 24.0, Right := 24.0, Bottom := 20.0}
+                    Widget := Content
+
+        return canvas:
+            Slots := array:
+                canvas_slot:
+                    Anchors := anchors{Minimum := vector2{X := 0.5, Y := 0.5}, Maximum := vector2{X := 0.5, Y := 0.5}}
+                    Offsets := margin{Top := 0.0, Left := 0.0, Right := 0.0, Bottom := 0.0}
+                    Alignment := vector2{X := 0.5, Y := 0.5}
+                    SizeToContent := true
+                    Widget := Card
+
+    BuildPlayerStatusLine<private>(Snapshot : match_snapshot, State : player_match_state) : string =
+        ModeLabel := if (Snapshot.IsStandaloneGetaway = true) then "STANDALONE GETAWAY" else Snapshot.ScenarioName
+        return "{ModeLabel} | {FactionToLabel(State.Faction)} · {SquadToLabel(State.Squad)} | Route: {BranchToLabel(Snapshot.ActiveBranch)}"
+
+    BuildFactionCallout<private>(Snapshot : match_snapshot, State : player_match_state) : string =
+        if (State.Faction = faction_id.Enforcers):
+            return "CMD: {Snapshot.EnforcerCallout}"
+        if (State.Faction = faction_id.Rats):
+            return "CMD: {Snapshot.RatCallout}"
+        return Snapshot.StatusLine
+
+    # Button click handlers emitting decoupled events.
+    OnPickEnforcersClick<private>(Message : widget_message) : void =
+        FactionSelectedEvent.Signal(faction_choice{Player := Message.Player, Faction := faction_id.Enforcers})
+
+    OnPickRatsClick<private>(Message : widget_message) : void =
+        FactionSelectedEvent.Signal(faction_choice{Player := Message.Player, Faction := faction_id.Rats})
+
+    OnPickAlphaClick<private>(Message : widget_message) : void =
+        SquadSelectedEvent.Signal(squad_choice{Player := Message.Player, Squad := squad_id.Alpha})
+
+    OnPickBravoClick<private>(Message : widget_message) : void =
+        SquadSelectedEvent.Signal(squad_choice{Player := Message.Player, Squad := squad_id.Bravo})
+
+    OnPickCharlieClick<private>(Message : widget_message) : void =
+        SquadSelectedEvent.Signal(squad_choice{Player := Message.Player, Squad := squad_id.Charlie})
+
+    OnPickNorthClick<private>(Message : widget_message) : void =
+        BranchSelectedEvent.Signal(branch_choice{Player := Message.Player, Branch := route_branch.NorthExpress})
+
+    OnPickSouthClick<private>(Message : widget_message) : void =
+        BranchSelectedEvent.Signal(branch_choice{Player := Message.Player, Branch := route_branch.SouthIndustrial})
+
+    OnReadyClick<private>(Message : widget_message) : void =
+        PlayerReadyEvent.Signal(Message.Player)
+
+    OnCmdFocusObjectiveClick<private>(Message : widget_message) : void =
+        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Focus Primer Objective now!"})
+
+    OnCmdStageGreenClick<private>(Message : widget_message) : void =
+        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Stage at Green Vehicle Zone."})
+
+    OnCmdPushNorthClick<private>(Message : widget_message) : void =
+        BranchSelectedEvent.Signal(branch_choice{Player := Message.Player, Branch := route_branch.NorthExpress})
+        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Move via NORTH EXPRESS branch."})
+
+    OnCmdPushSouthClick<private>(Message : widget_message) : void =
+        BranchSelectedEvent.Signal(branch_choice{Player := Message.Player, Branch := route_branch.SouthIndustrial})
+        CommandCalloutEvent.Signal(command_callout{Player := Message.Player, CalloutText := "Move via SOUTH INDUSTRIAL branch."})
+
+    OnCmdCloseClick<private>(Message : widget_message) : void =
+        CloseCommandRequestedEvent.Signal(Message.Player)

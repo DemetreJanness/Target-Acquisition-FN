@@ -1,0 +1,26 @@
+# UEFN / Unreal Engine disposable caches and local build artifacts
+Saved/
+Intermediate/
+DerivedDataCache/
+Binaries/
+Build/
+.vs/
+.vscode/
+*.sln
+*.vcxproj*
+*.opensdf
+*.sdf
+*.suo
+*.tmp
+*.log
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Keep charter, docs, and Verse source tracked
+!AGENTS.md
+!README.md
+!docs/
+!verse/

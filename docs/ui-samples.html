@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Target Acquisition — UI Sample Board</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 sm:p-6 m-0">
+  <div class="max-w-5xl mx-auto space-y-4 min-w-0">
+    <!-- Top Viewer Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="min-w-0">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+          Moffett Media · Target Acquisition — Fortnite Edition
+        </div>
+        <h1 class="text-lg sm:text-xl font-bold leading-tight mt-0.5">
+          Coherent UI Sample Board (Slice 1 Draft)
+        </h1>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Preview all 5 surfaces sharing one Verse/UMG design language before finalizing assets.
+        </p>
+      </div>
+      <!-- Global Faction Perspective Switch -->
+      <div class="flex items-center gap-2 shrink-0" role="group" aria-label="Faction perspective">
+        <span class="text-xs font-medium text-[var(--muted-foreground)]">View as:</span>
+        <button id="btn-faction-enforcers" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer"
+          style="background:#06B6D4;color:#082F49;border-color:#22D3EE;">
+          ENFORCERS
+        </button>
+        <button id="btn-faction-rats" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold border transition cursor-pointer"
+          style="background:transparent;color:var(--foreground);border-color:var(--border);">
+          RATS
+        </button>
+      </div>
+    </header>
+
+    <!-- Horizontally Scrollable Surface Tab Strip -->
+    <nav class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-1" role="tablist" aria-label="UI surfaces">
+      <button type="button" role="tab" data-tab="planning" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer shrink-0">1. Planning Board</button>
+      <button type="button" role="tab" data-tab="primer" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer shrink-0">2. Primer HUD</button>
+      <button type="button" role="tab" data-tab="command" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer shrink-0">3. Overhead Command</button>
+      <button type="button" role="tab" data-tab="getaway" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer shrink-0">4. Linear Getaway HUD</button>
+      <button type="button" role="tab" data-tab="results" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-semibold border cursor-pointer shrink-0">5. Results Screen</button>
+    </nav>
+
+    <!-- Simulated Game Viewport Frame (renders exact Target Acquisition greybox/UI palette) -->
+    <main class="rounded-2xl overflow-hidden border border-[var(--border)] shadow-sm" style="background:#0B1220;color:#F9FAFB;">
+      <!-- Persistent Unified Top HUD Bar (matches ta_ui_controller.EnsureHud) -->
+      <div class="px-3 sm:px-5 pt-3">
+        <div class="rounded-lg border overflow-hidden" style="background:#111827;border-color:#374151;">
+          <div id="hud-accent-strip" class="h-1 w-full" style="background:#06B6D4;"></div>
+          <div class="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+              <span id="hud-phase-badge" class="font-bold tracking-wide px-2 py-0.5 rounded" style="background:#1F2937;color:#F9FAFB;">PLANNING</span>
+              <span id="hud-timer" class="font-mono font-bold tabular-nums" style="color:#FACC15;">00:45</span>
+              <span id="hud-scenario" class="hidden sm:inline truncate" style="color:#9CA3AF;">Relay Vault Breakout</span>
+            </div>
+            <div class="flex items-center gap-2 font-mono font-bold tabular-nums">
+              <span style="color:#06B6D4;">ENF <span id="score-enf">0</span></span>
+              <span style="color:#6B7280;">—</span>
+              <span style="color:#FACC15;"><span id="score-rat">0</span> RAT</span>
+            </div>
+          </div>
+          <div class="px-3 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2 border-t" style="background:#0F172A;border-color:#1F2937;">
+            <span id="hud-player-meta" style="color:#9CA3AF;">ENFORCERS · SQUAD ALPHA · ROUTE: UNDECIDED</span>
+            <span id="hud-live-callout" class="font-semibold" style="color:#22D3EE;">CMD: Hold the Primer sector.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 1: PLANNING BOARD -->
+      <section id="panel-planning" class="tab-panel p-4 sm:p-6">
+        <div class="max-w-2xl mx-auto rounded-xl border overflow-hidden" style="background:#111827;border-color:#374151;">
+          <div class="h-1.5 w-full" style="background:#F59E0B;"></div>
+          <div class="p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider" style="color:#F59E0B;">Pre-Round Briefing · UI Input: All</div>
+                <h2 class="text-lg font-bold mt-0.5">Relay Vault Breakout</h2>
+                <p class="text-xs mt-1" style="color:#9CA3AF;">Pick faction, squad slot, and recon branch. Empty squad slots backfill with AI on foot during Primer.</p>
+              </div>
+              <span id="plan-ready-pill" class="text-xs font-bold px-2.5 py-1 rounded-full" style="background:#1F2937;color:#F59E0B;border:1px solid #F59E0B;">WAITING</span>
+            </div>
+
+            <!-- Faction Picker -->
+            <div class="space-y-1.5">
+              <div class="text-xs font-semibold uppercase tracking-wider" style="color:#9CA3AF;">Faction</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" id="plan-enf" class="p-3 rounded-lg border text-left cursor-pointer transition" style="background:#1F2937;border-color:#06B6D4;">
+                  <div class="text-xs font-bold" style="color:#06B6D4;">ENFORCERS (TEAM 1)</div>
+                  <div class="text-xs mt-1" style="color:#D1D5DB;">Defend Primer core, intercept getaway vehicles before extraction.</div>
+                </button>
+                <button type="button" id="plan-rat" class="p-3 rounded-lg border text-left cursor-pointer transition" style="background:#1F2937;border-color:#374151;">
+                  <div class="text-xs font-bold" style="color:#FACC15;">RATS (TEAM 2)</div>
+                  <div class="text-xs mt-1" style="color:#D1D5DB;">Capture Primer objective, reach Green Zone, extract down a branch.</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Squad Picker -->
+            <div class="space-y-1.5">
+              <div class="text-xs font-semibold uppercase tracking-wider" style="color:#9CA3AF;">Squad Slot (Up to 3 per team)</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-squad="ALPHA" class="squad-btn px-2 py-2 rounded-lg text-xs font-bold border cursor-pointer">ALPHA</button>
+                <button type="button" data-squad="BRAVO" class="squad-btn px-2 py-2 rounded-lg text-xs font-bold border cursor-pointer">BRAVO</button>
+                <button type="button" data-squad="CHARLIE" class="squad-btn px-2 py-2 rounded-lg text-xs font-bold border cursor-pointer">CHARLIE</button>
+              </div>
+            </div>
+
+            <!-- Branch Recon -->
+            <div class="space-y-1.5">
+              <div class="text-xs font-semibold uppercase tracking-wider" style="color:#9CA3AF;">Getaway Branch Recon (No Laps — Point-to-Point)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" data-branch="NORTH EXPRESS" class="branch-btn px-3 py-2 rounded-lg text-xs font-semibold border text-left cursor-pointer">
+                  <span class="font-bold">NORTH EXPRESS</span>
+                  <span class="block mt-0.5" style="color:#9CA3AF;">Wide highway · fast sightlines · boost pads</span>
+                </button>
+                <button type="button" data-branch="SOUTH INDUSTRIAL" class="branch-btn px-3 py-2 rounded-lg text-xs font-semibold border text-left cursor-pointer">
+                  <span class="font-bold">SOUTH INDUSTRIAL</span>
+                  <span class="block mt-0.5" style="color:#9CA3AF;">Tight turns · cover · amber hazards</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-1 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs" style="color:#9CA3AF;">Camera default: Stock 3P (FP proof gated)</span>
+              <button type="button" id="btn-ready" class="px-4 py-2 rounded-lg text-xs font-bold cursor-pointer" style="background:#22C55E;color:#052E16;">
+                LOCK IN &amp; READY
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PRIMER GAMEPLAY HUD -->
+      <section id="panel-primer" class="tab-panel hidden p-4 sm:p-6 space-y-4">
+        <div class="rounded-xl border p-4 sm:p-5 relative overflow-hidden" style="background:linear-gradient(135deg,#1E293B 0%,#111827 65%,#0F172A 100%);border-color:#374151;">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <!-- Objective Progress Card -->
+            <div class="rounded-lg border p-3 w-full sm:w-80 space-y-2" style="background:rgba(17,24,39,0.92);border-color:#06B6D4;">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold" style="color:#FACC15;">PRIMER OBJECTIVE</span>
+                <span id="primer-pct" class="font-mono font-bold tabular-nums" style="color:#F9FAFB;">45%</span>
+              </div>
+              <div class="text-xs font-semibold" id="primer-obj-label" style="color:#F9FAFB;">Defend Relay Core — Hold Sector</div>
+              <div class="w-full h-2.5 rounded-full overflow-hidden" style="background:#1F2937;">
+                <div id="primer-bar" class="h-full rounded-full transition-all" style="width:45%;background:linear-gradient(90deg,#06B6D4,#FACC15);"></div>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button type="button" id="btn-sim-cap" class="px-2.5 py-1 rounded text-xs font-bold cursor-pointer" style="background:#F59E0B;color:#1C1917;">Simulate +20%</button>
+                <button type="button" id="btn-reset-cap" class="px-2.5 py-1 rounded text-xs font-semibold border cursor-pointer" style="border-color:#4B5563;color:#D1D5DB;">Reset</button>
+              </div>
+            </div>
+
+            <!-- Squad Roster (Human + AI Fill) -->
+            <div class="rounded-lg border p-3 w-full sm:w-64 space-y-1.5" style="background:rgba(17,24,39,0.92);border-color:#374151;">
+              <div class="text-xs font-bold uppercase tracking-wider" style="color:#9CA3AF;">Squad Status</div>
+              <div class="flex items-center justify-between text-xs py-1 border-b" style="border-color:#1F2937;">
+                <span class="font-semibold">Player 1 (You)</span>
+                <span class="px-1.5 py-0.5 rounded font-semibold" style="background:#064E3B;color:#6EE7B7;">ALPHA</span>
+              </div>
+              <div class="flex items-center justify-between text-xs py-1 border-b" style="border-color:#1F2937;">
+                <span>Teammate 2</span>
+                <span class="px-1.5 py-0.5 rounded font-semibold" style="background:#1F2937;color:#93C5FD;">BRAVO</span>
+              </div>
+              <div class="flex items-center justify-between text-xs py-1">
+                <span style="color:#9CA3AF;">Guard Bot #1</span>
+                <span class="px-1.5 py-0.5 rounded font-semibold" style="background:#374151;color:#FDE68A;">AI FILL</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Center Amber Interactable & Bottom Keybinds -->
+          <div class="mt-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div class="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold w-fit" style="background:rgba(17,24,39,0.92);border-color:#F59E0B;color:#FDE68A;">
+              <span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:#F59E0B;"></span>
+              <span>[E] Toggle Amber Security Shutter</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="px-2.5 py-1.5 rounded-lg border font-mono" style="background:#111827;border-color:#22C55E;color:#86EFAC;">[TAB] Overhead Command</span>
+              <span class="px-2.5 py-1.5 rounded-lg border font-mono" style="background:#111827;border-color:#4B5563;color:#D1D5DB;">Next: Green Vehicle Zone</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: OVERHEAD COMMAND VIEW -->
+      <section id="panel-command" class="tab-panel hidden p-4 sm:p-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full font-bold" style="background:#052E16;color:#4ADE80;border:1px solid #22C55E;">
+            <span class="w-2 h-2 rounded-full inline-block" style="background:#22C55E;"></span>
+            LIVE SIM — NO PAUSE
+          </div>
+          <span style="color:#9CA3AF;">Discrete tactical buttons (Verse UI — no 3D click-drag raycasting)</span>
+        </div>
+
+        <!-- Greybox Overhead Island Map SVG -->
+        <div class="rounded-xl border overflow-hidden p-2 sm:p-3" style="background:#0F172A;border-color:#374151;">
+          <svg viewBox="0 0 820 280" class="w-full h-auto block" role="img" aria-label="Color-coded greybox island schematic showing Primer Arena, Green Vehicle Staging Zone, branching North and South Getaway routes, and Gold Extraction Point">
+            <!-- Base grid -->
+            <rect x="0" y="0" width="820" height="280" fill="#1E293B" rx="8" />
+
+            <!-- Neutral Primer Arena -->
+            <rect x="20" y="55" width="180" height="170" rx="8" fill="#6B7280" stroke="#9CA3AF" stroke-width="2" />
+            <text x="110" y="42" text-anchor="middle" fill="#F9FAFB" font-size="13" font-weight="bold">PRIMER ARENA</text>
+            <!-- Cover blocks -->
+            <rect x="52" y="88" width="28" height="40" fill="#374151" rx="3" />
+            <rect x="135" y="150" width="32" height="32" fill="#374151" rx="3" />
+            <!-- Amber Gate/Switch -->
+            <rect x="192" y="118" width="14" height="44" fill="#F59E0B" rx="2" />
+            <!-- Cyan/Gold Objective -->
+            <circle cx="110" cy="140" r="22" fill="#06B6D4" fill-opacity="0.35" stroke="#06B6D4" stroke-width="3" />
+            <circle cx="110" cy="140" r="9" fill="#FACC15" />
+            <text x="110" y="246" text-anchor="middle" fill="#FDE68A" font-size="12">Amber Gate + Core</text>
+
+            <!-- Green Vehicle Transition Zone -->
+            <rect x="220" y="75" width="120" height="130" rx="8" fill="#22C55E" fill-opacity="0.28" stroke="#22C55E" stroke-width="3" />
+            <text x="280" y="62" text-anchor="middle" fill="#86EFAC" font-size="13" font-weight="bold">GREEN ZONE</text>
+            <rect x="242" y="98" width="26" height="14" rx="3" fill="#FACC15" />
+            <rect x="242" y="122" width="26" height="14" rx="3" fill="#FACC15" />
+            <rect x="286" y="148" width="26" height="14" rx="3" fill="#06B6D4" />
+            <rect x="286" y="172" width="26" height="14" rx="3" fill="#06B6D4" />
+            <text x="280" y="226" text-anchor="middle" fill="#BBF7D0" font-size="12">Vehicle Staging</text>
+
+            <!-- Branching Point-to-Point Roads (NO LOOPS) -->
+            <!-- North Express -->
+            <path id="svg-north-road" d="M 340 120 L 405 62 L 620 62 L 680 125" fill="none" stroke="#9CA3AF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 340 120 L 405 62 L 620 62 L 680 125" fill="none" stroke="#374151" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="512" y="36" text-anchor="middle" fill="#E5E7EB" font-size="13" font-weight="bold">NORTH EXPRESS (One-Way →)</text>
+
+            <!-- South Industrial -->
+            <path id="svg-south-road" d="M 340 162 L 405 218 L 620 218 L 680 155" fill="none" stroke="#9CA3AF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M 340 162 L 405 218 L 620 218 L 680 155" fill="none" stroke="#374151" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="512" y="254" text-anchor="middle" fill="#E5E7EB" font-size="13" font-weight="bold">SOUTH INDUSTRIAL (One-Way →)</text>
+
+            <!-- Amber hazard / boost markers -->
+            <rect x="498" y="211" width="28" height="14" fill="#F59E0B" rx="3" />
+            <polygon points="502,55 524,62 502,69" fill="#F59E0B" />
+
+            <!-- Gold Extraction Zone -->
+            <rect x="680" y="88" width="118" height="104" rx="10" fill="#FACC15" fill-opacity="0.28" stroke="#FACC15" stroke-width="3" />
+            <text x="739" y="135" text-anchor="middle" fill="#FEF08A" font-size="13" font-weight="bold">GOLD</text>
+            <text x="739" y="153" text-anchor="middle" fill="#FEF08A" font-size="13" font-weight="bold">EXTRACTION</text>
+            <text x="739" y="212" text-anchor="middle" fill="#FDE68A" font-size="12">Linear End</text>
+
+            <!-- Live Animated Unit Dots -->
+            <circle id="unit-enf-1" cx="95" cy="112" r="7" fill="#06B6D4" stroke="#F9FAFB" stroke-width="2" />
+            <circle id="unit-rat-1" cx="150" cy="168" r="7" fill="#FACC15" stroke="#111827" stroke-width="2" />
+            <circle id="unit-rat-2" cx="255" cy="105" r="6" fill="#FACC15" stroke="#111827" stroke-width="1.5" />
+          </svg>
+        </div>
+
+        <!-- Discrete Command Panel (matches ta_ui_controller.ShowOverheadCommandOverlay) -->
+        <div class="rounded-xl border p-3.5 space-y-2.5" style="background:#111827;border-color:#22C55E;">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-bold" style="color:#4ADE80;">BROADCAST TACTICAL CALLOUT</span>
+            <span style="color:#9CA3AF;">Updates live HUD for your faction</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <button type="button" data-cmd="Focus Primer Objective now!" class="cmd-btn px-3 py-2 rounded-lg text-xs font-bold cursor-pointer" style="background:#1F2937;color:#F9FAFB;border:1px solid #06B6D4;">Focus Primer Objective</button>
+            <button type="button" data-cmd="Stage at Green Vehicle Zone." class="cmd-btn px-3 py-2 rounded-lg text-xs font-bold cursor-pointer" style="background:#1F2937;color:#86EFAC;border:1px solid #22C55E;">Stage Green Zone</button>
+            <button type="button" data-cmd="Move via NORTH EXPRESS branch." data-cmd-branch="NORTH EXPRESS" class="cmd-btn px-3 py-2 rounded-lg text-xs font-bold cursor-pointer" style="background:#1F2937;color:#FDE68A;border:1px solid #F59E0B;">Push North Express</button>
+            <button type="button" data-cmd="Move via SOUTH INDUSTRIAL branch." data-cmd-branch="SOUTH INDUSTRIAL" class="cmd-btn px-3 py-2 rounded-lg text-xs font-bold cursor-pointer" style="background:#1F2937;color:#FDE68A;border:1px solid #F59E0B;">Push South Industrial</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: LINEAR GETAWAY HUD -->
+      <section id="panel-getaway" class="tab-panel hidden p-4 sm:p-6 space-y-4">
+        <div class="rounded-xl border p-4 sm:p-5 space-y-4" style="background:linear-gradient(180deg,#111827 0%,#0F172A 100%);border-color:#374151;">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider" style="color:#22C55E;">Phase 4 · Point-to-Point Pursuit (No Laps)</div>
+              <h2 class="text-base sm:text-lg font-bold mt-0.5" id="getaway-headline">Intercept Rats before Outer Dock Extraction</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-gt-branch="NORTH EXPRESS" class="gt-branch-btn px-2.5 py-1 rounded text-xs font-bold border cursor-pointer">North</button>
+              <button type="button" data-gt-branch="SOUTH INDUSTRIAL" class="gt-branch-btn px-2.5 py-1 rounded text-xs font-bold border cursor-pointer">South</button>
+            </div>
+          </div>
+
+          <!-- Linear Route Progress Strip -->
+          <div class="rounded-lg border p-3 sm:p-4 space-y-3" style="background:#1F2937;border-color:#374151;">
+            <div class="flex items-center justify-between text-xs font-semibold">
+              <span style="color:#86EFAC;">GREEN STAGE</span>
+              <span id="gt-active-label" style="color:#F59E0B;">NORTH EXPRESS ACTIVE</span>
+              <span style="color:#FACC15;">EXTRACTION</span>
+            </div>
+            <div class="relative w-full h-3 rounded-full overflow-hidden" style="background:#111827;">
+              <div class="h-full rounded-full" style="width:62%;background:linear-gradient(90deg,#22C55E,#F59E0B,#FACC15);"></div>
+            </div>
+            <div class="flex items-center justify-between text-xs" style="color:#9CA3AF;">
+              <span>0m (Launched)</span>
+              <span>One-way corridor · 160m remaining</span>
+              <span>420m (End)</span>
+            </div>
+          </div>
+
+          <!-- Vehicle & Mode Telemetry -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div class="rounded-lg border p-3" style="background:#111827;border-color:#374151;">
+              <div style="color:#9CA3AF;">Camera Policy</div>
+              <div class="font-bold mt-1" style="color:#F9FAFB;">Native 3P Driving</div>
+              <div class="mt-0.5" style="color:#9CA3AF;">FP unsupported in vehicles</div>
+            </div>
+            <div class="rounded-lg border p-3" style="background:#111827;border-color:#374151;">
+              <div style="color:#9CA3AF;">Active Vehicle Status</div>
+              <div class="font-bold mt-1" style="color:#22C55E;">NOMINAL · 88% HP</div>
+              <div class="mt-0.5" style="color:#9CA3AF;">Native Fortnite physics</div>
+            </div>
+            <div class="rounded-lg border p-3" style="background:#111827;border-color:#374151;">
+              <div style="color:#9CA3AF;">Standalone Mode Ready</div>
+              <div class="font-bold mt-1" style="color:#06B6D4;">SAME CONTRACT</div>
+              <div class="mt-0.5" style="color:#9CA3AF;">Skips Primer cleanly</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: RESULTS SCREEN -->
+      <section id="panel-results" class="tab-panel hidden p-4 sm:p-6">
+        <div class="max-w-xl mx-auto rounded-xl border overflow-hidden" style="background:#111827;border-color:#FACC15;">
+          <div class="h-1.5 w-full" style="background:#FACC15;"></div>
+          <div class="p-5 text-center space-y-4">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider" style="color:#FACC15;">Phase 5 · Match Complete</div>
+              <h2 id="res-winner" class="text-2xl font-extrabold mt-1" style="color:#F9FAFB;">RATS WIN THE ROUND</h2>
+              <p class="text-xs mt-1" style="color:#9CA3AF;">Scenario: Relay Vault Breakout · Route: <span id="res-branch">NORTH EXPRESS</span></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-left">
+              <div class="rounded-lg border p-3" style="background:#1F2937;border-color:#06B6D4;">
+                <div class="text-xs font-bold" style="color:#06B6D4;">ENFORCERS</div>
+                <div class="text-2xl font-mono font-bold tabular-nums mt-1">250</div>
+                <div class="text-xs mt-1" style="color:#9CA3AF;">Won Tactical Primer</div>
+              </div>
+              <div class="rounded-lg border p-3" style="background:#1F2937;border-color:#FACC15;">
+                <div class="text-xs font-bold" style="color:#FACC15;">RATS</div>
+                <div class="text-2xl font-mono font-bold tabular-nums mt-1">500</div>
+                <div class="text-xs mt-1" style="color:#9CA3AF;">Extracted Point-to-Point</div>
+              </div>
+            </div>
+
+            <div class="rounded-lg border p-3 text-xs flex flex-wrap items-center justify-between gap-2" style="background:#0F172A;border-color:#374151;">
+              <span style="color:#9CA3AF;">Clean reset checks: Cameras · UI · Vehicles · NPCs</span>
+              <span class="font-mono font-bold" style="color:#22C55E;">NEXT: Dockyard Signal Heist (30s)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Greybox Color Legend Footer -->
+    <footer class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+      <span class="font-bold text-[var(--foreground)]">Greybox Legend:</span>
+      <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-3 h-3 rounded-sm inline-block" style="background:#6B7280;"></span>Neutral Structures</span>
+      <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-3 h-3 rounded-sm inline-block" style="background:#F59E0B;"></span>Amber Interactables</span>
+      <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-3 h-3 rounded-sm inline-block" style="background:#06B6D4;"></span>Cyan Objective / Enforcers</span>
+      <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-3 h-3 rounded-sm inline-block" style="background:#FACC15;"></span>Gold Objective / Rats</span>
+      <span class="inline-flex items-center gap-1.5 text-[var(--muted-foreground)]"><span class="w-3 h-3 rounded-sm inline-block" style="background:#22C55E;"></span>Green Vehicle Zone</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        tab: 'planning',
+        faction: 'ENFORCERS',
+        squad: 'ALPHA',
+        branch: 'NORTH EXPRESS',
+        ready: false,
+        capturePct: 45,
+        calloutEnf: 'Hold the Primer sector.',
+        calloutRat: 'Capture Relay Core.'
+      };
+
+      const phaseMeta = {
+        planning: { badge: 'PLANNING', timer: '00:45', enf: 0, rat: 0 },
+        primer: { badge: 'TACTICAL PRIMER', timer: '02:54', enf: 0, rat: 0 },
+        command: { badge: 'OVERHEAD COMMAND', timer: '02:38', enf: 0, rat: 0 },
+        getaway: { badge: 'LINEAR GETAWAY', timer: '03:12', enf: 250, rat: 0 },
+        results: { badge: 'RESULTS', timer: '00:30', enf: 250, rat: 500 }
+      };
+
+      function syncAll() {
+        const isEnf = state.faction === 'ENFORCERS';
+        const accent = isEnf ? '#06B6D4' : '#FACC15';
+        const meta = phaseMeta[state.tab];
+
+        // Global faction switch buttons
+        const btnEnf = document.getElementById('btn-faction-enforcers');
+        const btnRat = document.getElementById('btn-faction-rats');
+        btnEnf.style.background = isEnf ? '#06B6D4' : 'transparent';
+        btnEnf.style.color = isEnf ? '#082F49' : 'var(--foreground)';
+        btnEnf.style.borderColor = isEnf ? '#22D3EE' : 'var(--border)';
+        btnRat.style.background = !isEnf ? '#FACC15' : 'transparent';
+        btnRat.style.color = !isEnf ? '#422006' : 'var(--foreground)';
+        btnRat.style.borderColor = !isEnf ? '#FDE047' : 'var(--border)';
+
+        // Tabs
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === state.tab;
+          btn.style.background = active ? accent : 'var(--card)';
+          btn.style.color = active ? (isEnf ? '#082F49' : '#422006') : 'var(--foreground)';
+          btn.style.borderColor = active ? accent : 'var(--border)';
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== 'panel-' + state.tab);
+        });
+
+        // Persistent HUD bar
+        document.getElementById('hud-accent-strip').style.background = accent;
+        document.getElementById('hud-phase-badge').textContent = meta.badge;
+        document.getElementById('hud-timer').textContent = meta.timer;
+        document.getElementById('score-enf').textContent = String(meta.enf);
+        document.getElementById('score-rat').textContent = String(meta.rat);
+        document.getElementById('hud-player-meta').textContent =
+          `${state.faction} · SQUAD ${state.squad} · ROUTE: ${state.branch}`;
+        const calloutEl = document.getElementById('hud-live-callout');
+        calloutEl.textContent = 'CMD: ' + (isEnf ? state.calloutEnf : state.calloutRat);
+        calloutEl.style.color = isEnf ? '#22D3EE' : '#FDE047';
+
+        // Planning Board cards
+        document.getElementById('plan-enf').style.borderColor = isEnf ? '#06B6D4' : '#374151';
+        document.getElementById('plan-rat').style.borderColor = !isEnf ? '#FACC15' : '#374151';
+        document.querySelectorAll('.squad-btn').forEach(btn => {
+          const active = btn.dataset.squad === state.squad;
+          btn.style.background = active ? accent : '#1F2937';
+          btn.style.color = active ? (isEnf ? '#082F49' : '#422006') : '#E5E7EB';
+          btn.style.borderColor = active ? accent : '#4B5563';
+        });
+        document.querySelectorAll('.branch-btn').forEach(btn => {
+          const active = btn.dataset.branch === state.branch;
+          btn.style.background = '#1F2937';
+          btn.style.color = '#F9FAFB';
+          btn.style.borderColor = active ? '#F59E0B' : '#374151';
+        });
+        const readyPill = document.getElementById('plan-ready-pill');
+        readyPill.textContent = state.ready ? 'READY LOCKED' : 'WAITING';
+        readyPill.style.color = state.ready ? '#4ADE80' : '#F59E0B';
+        readyPill.style.borderColor = state.ready ? '#22C55E' : '#F59E0B';
+
+        // Primer HUD
+        document.getElementById('primer-obj-label').textContent = isEnf
+          ? 'Defend Relay Core — Hold Sector'
+          : 'Capture Relay Core — Hack & Advance';
+        document.getElementById('primer-pct').textContent = state.capturePct + '%';
+        document.getElementById('primer-bar').style.width = state.capturePct + '%';
+
+        // Overhead SVG branch highlight
+        const northRoad = document.getElementById('svg-north-road');
+        const southRoad = document.getElementById('svg-south-road');
+        northRoad.setAttribute('stroke', state.branch === 'NORTH EXPRESS' ? '#F59E0B' : '#6B7280');
+        southRoad.setAttribute('stroke', state.branch === 'SOUTH INDUSTRIAL' ? '#F59E0B' : '#6B7280');
+
+        // Getaway HUD
+        document.getElementById('getaway-headline').textContent = isEnf
+          ? 'Intercept Rats before Outer Dock Extraction'
+          : 'Escape to Outer Dock Extraction (One-Way Corridor)';
+        document.getElementById('gt-active-label').textContent = state.branch + ' ACTIVE';
+        document.querySelectorAll('.gt-branch-btn').forEach(btn => {
+          const active = btn.dataset.gtBranch === state.branch;
+          btn.style.background = active ? '#F59E0B' : '#1F2937';
+          btn.style.color = active ? '#1C1917' : '#E5E7EB';
+          btn.style.borderColor = active ? '#FBBF24' : '#4B5563';
+        });
+
+        // Results
+        document.getElementById('res-branch').textContent = state.branch;
+        document.getElementById('res-winner').textContent =
+          isEnf ? 'DEFEAT — RATS EXTRACTED' : 'VICTORY — RATS EXTRACTED';
+      }
+
+      document.getElementById('btn-faction-enforcers').addEventListener('click', () => { state.faction = 'ENFORCERS'; syncAll(); });
+      document.getElementById('btn-faction-rats').addEventListener('click', () => { state.faction = 'RATS'; syncAll(); });
+      document.getElementById('plan-enf').addEventListener('click', () => { state.faction = 'ENFORCERS'; syncAll(); });
+      document.getElementById('plan-rat').addEventListener('click', () => { state.faction = 'RATS'; syncAll(); });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.tab = btn.dataset.tab; syncAll(); });
+      });
+      document.querySelectorAll('.squad-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.squad = btn.dataset.squad; syncAll(); });
+      });
+      document.querySelectorAll('.branch-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.branch = btn.dataset.branch; syncAll(); });
+      });
+      document.querySelectorAll('.gt-branch-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.branch = btn.dataset.gtBranch; syncAll(); });
+      });
+
+      document.getElementById('btn-ready').addEventListener('click', () => { state.ready = !state.ready; syncAll(); });
+      document.getElementById('btn-sim-cap').addEventListener('click', () => {
+        state.capturePct = Math.min(100, state.capturePct + 20);
+        syncAll();
+      });
+      document.getElementById('btn-reset-cap').addEventListener('click', () => {
+        state.capturePct = 45;
+        syncAll();
+      });
+
+      document.querySelectorAll('.cmd-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.cmdBranch) state.branch = btn.dataset.cmdBranch;
+          if (state.faction === 'ENFORCERS') state.calloutEnf = btn.dataset.cmd;
+          else state.calloutRat = btn.dataset.cmd;
+          syncAll();
+        });
+      });
+
+      // Gentle live movement hint on Overhead Command SVG
+      let tick = 0;
+      setInterval(() => {
+        tick += 1;
+        const dx = Math.sin(tick * 0.25) * 8;
+        const dy = Math.cos(tick * 0.2) * 5;
+        const u1 = document.getElementById('unit-enf-1');
+        const u2 = document.getElementById('unit-rat-1');
+        if (u1) { u1.setAttribute('cx', String(95 + dx)); u1.setAttribute('cy', String(112 + dy)); }
+        if (u2) { u2.setAttribute('cx', String(150 - dx)); u2.setAttribute('cy', String(168 - dy)); }
+      }, 220);
+
+      syncAll();
+    })();
+  </script>
+</body>
+</html>
