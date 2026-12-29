@@ -12,11 +12,10 @@ using { /Fortnite.com/Devices }
 using { /Fortnite.com/Playspaces }
 using { /Fortnite.com/UI }
 using { /UnrealEngine.com/Temporary/Diagnostics }
-using { /UnrealEngine.com/Temporary/SpatialMath }
 using { /UnrealEngine.com/Temporary/UI }
 using { /Verse.org/Simulation }
 
-camera_proof_player_state<private> := class:
+camera_proof_player_state<internal> := class:
     var WantsFirstPerson : logic = false
     var InVehicle : logic = false
 

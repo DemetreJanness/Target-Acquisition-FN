@@ -9,7 +9,6 @@
 # Linear Getaway HUD, and Results Screen.
 
 using { /Fortnite.com/UI }
-using { /UnrealEngine.com/Temporary/SpatialMath }
 using { /UnrealEngine.com/Temporary/UI }
 using { /Verse.org/Colors }
 using { /Verse.org/Simulation }

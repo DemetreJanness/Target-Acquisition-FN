@@ -251,7 +251,6 @@ ta_match_director<public> := class(creative_device):
 
         # Despawn Primer NPCs cleanly so unused guards do not idle during vehicle pursuit.
         DisableAllNpcSpawners()
-        ExtractionZone.Enable()
         RefreshAllHud()
 
         race:
@@ -261,8 +260,6 @@ ta_match_director<public> := class(creative_device):
         if (ExtractionComplete = false):
             AwardFactionPoints(faction_id.Enforcers, GetawayScoreAward)
             set Snapshot.StatusLine = "Getaway timer expired — Enforcers stopped the escape."
-
-        ExtractionZone.Disable()
 
     RunResultsAndResetPhase<private>(ActiveScenario : scenario_config)<suspends> : void =
         set Snapshot.Phase = match_phase.Results
@@ -560,12 +557,10 @@ ta_match_director<public> := class(creative_device):
 
     ResetPhaseDevicesForStart<private>() : void =
         PrimerCaptureObjective.Disable()
-        ExtractionZone.Disable()
         DisableAllNpcSpawners()
 
     CleanupBeforeRoundEnd<private>() : void =
         PrimerCaptureObjective.Disable()
-        ExtractionZone.Disable()
         DisableAllNpcSpawners()
         for (Spawner : GetawayVehicles):
             Spawner.DestroyVehicle()
