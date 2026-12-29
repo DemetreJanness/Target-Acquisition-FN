@@ -5,7 +5,7 @@
 ---
 
 ## 1. Mission & Hard Boundaries
-- Build **Target Acquisition — Fortnite Edition** as a brand-new, separate UEFN project (e.g., `C:\UEFN\TargetAcquisitionFortnite` on Windows PC).
+- Build **Target Acquisition — Fortnite Edition** as a brand-new, separate UEFN project at `C:\Games\Target Acquisition\` on Windows PC.
 - **Read-only legacy references:** Never modify, move, or overwrite `C:\Target Acquisition` (original browser and standalone Unreal prototypes).
 - **Platform pivot, not a restart:** Reuse native Fortnite movement, combat, hit detection, multiplayer, animations, weapons, vehicles, inventory, and existing devices wherever suitable. Write Verse only for missing gameplay and state logic.
 - **Separate project data:** Keep this project's source, docs, receipts, and test evidence strictly isolated from all other projects.
@@ -18,7 +18,7 @@
 - **Factions & squads:** **Enforcers** vs. **Rats**, competing fictional factions with distinct objectives. Support up to **3 squads per team** (`Alpha`, `Bravo`, `Charlie`) as map scale permits. Unfilled squad roles use supported autonomous game AI (on-foot Guard/NPC fallback verified; Getaway AI driving disclosed as limited until proven).
 - **Single live state:** Overhead command view and on-foot play represent the **exact same live server-authoritative simulation** — no separate simulation, reset, or multiplayer pause.
 - **Maps & visual language:**
-  - Compact color-coded greybox first: **Neutral** structures (`#6B7280`), **Amber** interactive elements (`#F59E0B`), **Cyan/Gold** objectives (`#06B6D4` / `#FACC15`), **Green** vehicle transition zones (`#22C55E`).
+  - Compact color-coded greybox first: **Neutral** concrete structures (`#525B66`), **Amber** interactive shutters (`#D97706`), **Steel Ice / Burnished Gold** objectives (`#7EC8E3` / `#E5A93C`), **Green** vehicle staging bays (`#34D399`).
   - Original fictional locations, objectives, and game-specific scoring only. Never copy protected maps, brands, or assets without authorization.
   - One coherent UI language across all 5 surfaces: Planning Board, Primer Gameplay HUD, Overhead Command View, Linear Getaway HUD, and Results Screen. Show samples before finalizing designs.
   - Readable and enjoyable across PC, console, and mobile (modest and high-end hardware).

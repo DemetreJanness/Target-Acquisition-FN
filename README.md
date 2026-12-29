@@ -1,6 +1,6 @@
 # Target Acquisition — Fortnite Edition
 
-**Studio:** Moffett Media | **Owner:** Demetre Janness
+**Studio:** Moffett Media | **Owner:** Demetre Janness | **Repo:** https://github.com/DemetreJanness/Target-Acquisition-FN
 
 Brand-new UEFN / Verse foundation scaffold for **Target Acquisition — Fortnite Edition**. This is a platform pivot using Fortnite's native combat, movement, weapons, vehicles, multiplayer, and devices — keeping legacy prototypes at `C:\Target Acquisition` strictly **read-only**.
 
@@ -26,5 +26,5 @@ Brand-new UEFN / Verse foundation scaffold for **Target Acquisition — Fortnite
 
 ## Quick Start When Back on PC
 1. Open [docs/pc-handoff-checklist.md](docs/pc-handoff-checklist.md).
-2. Create a fresh **Blank** UEFN project outside `C:\Target Acquisition` (e.g., `C:\UEFN\TargetAcquisitionFortnite`).
+2. Create a fresh **Blank** UEFN project at `C:\Games\Target Acquisition\` (keep `C:\Target Acquisition` untouched).
 3. Copy `AGENTS.md`, `docs/`, and `verse/*.verse` into the new project, compile Verse, and run the isolated 2-client camera proof before wiring the Milestone 2 greybox slice.

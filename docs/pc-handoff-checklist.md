@@ -9,14 +9,16 @@ Use this checklist when you are back at your Windows PC with **UEFN** and **Fort
 ## Step 1 — Launch UEFN & Create the Separate Project
 1. Since you already have **Unreal Engine (latest)** and **Fortnite** installed, open **Epic Games Launcher** and confirm **Unreal Editor for Fortnite (UEFN)** is installed and launched (separate free Epic Launcher entry from standard UE5).
 2. Choose **Project Templates → Blank** (clean island, no competing template logic).
-3. Save the new project in a **separate folder**, e.g. `C:\UEFN\TargetAcquisitionFortnite` (never inside `C:\Target Acquisition`).
+3. Save the new project in the separate folder **`C:\Games\Target Acquisition\`** (never inside `C:\Target Acquisition`).
 4. Optional but recommended: open `C:\Target Acquisition` read-only in a second window to fill out the **Browser Prototype Inspection Checklist** in [feasibility-matrix.md](feasibility-matrix.md).
 
 ## Step 2 — Bring In This Foundation Repo
-1. Copy or clone this repo's `AGENTS.md`, `docs/`, and `verse/` contents into your new UEFN project:
-   - Place `AGENTS.md` and `docs/` at the project root (`C:\UEFN\TargetAcquisitionFortnite\`).
-   - Place the six `.verse` files from `verse/` inside your UEFN project's Verse source folder (in UEFN: **Verse → Verse Explorer → right-click project → Open in Explorer**, then copy all `ta_*.verse` files there).
-2. *(Optional)* Open a **local** Antigravity session pointing at `C:\UEFN\TargetAcquisitionFortnite` — the agent will automatically discover `AGENTS.md` and stay bound to the charter.
+1. Clone the repo into a staging folder (or pull directly after creating the UEFN project) using:
+   ```powershell
+   git clone https://github.com/DemetreJanness/Target-Acquisition-FN.git "C:\Games\Target Acquisition\Target-Acquisition-FN"
+   ```
+   Then place `AGENTS.md` and `docs/` at the project root (`C:\Games\Target Acquisition\`) and copy the six `ta_*.verse` files from `verse/` into your UEFN project's Verse source folder (in UEFN: **Verse → Verse Explorer → right-click project → Open in Explorer**). Keep `C:\Target Acquisition` untouched.
+2. *(Optional)* Open a **local** Antigravity session pointing at `C:\Games\Target Acquisition\` — the agent will automatically discover `AGENTS.md` and stay bound to the charter.
 
 ## Step 3 — Compile Verse & Fix Any Version-Specific Minor Diagnostics
 1. In UEFN top menu: **Verse → Build Verse Code**.
